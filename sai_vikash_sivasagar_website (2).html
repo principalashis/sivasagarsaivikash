@@ -1,0 +1,2725 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sai Vikash Sivasagar | সাই বিকাশ — Pioneer in Integrated Schooling</title>
+
+  <!-- Google Fonts: Inter & Noto Sans Bengali -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+Bengali:wght@500;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Font Awesome 6 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <!-- Chart.js for Graphical Report Cards -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans Bengali', 'sans-serif'],
+            bengali: ['Noto Sans Bengali', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              blue: '#0f3460',
+              royalblue: '#1d4ed8',
+              red: '#c81e1e',
+              gold: '#f59e0b',
+              teal: '#0f5c5c',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    .btn-3d { transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.15s ease; }
+    .btn-3d:active { transform: translateY(2px); }
+    .cms-photo { object-fit: cover; object-position: 50% 20%; transition: transform 0.25s ease; }
+
+    /* Inline Editing Cues */
+    body.editor-active [data-edit-key] { outline: 1.5px dashed rgba(37, 99, 235, 0.55); outline-offset: 2px; border-radius: 4px; cursor: text; }
+    body.editor-active [data-edit-key]:hover { outline: 2px dashed #2563eb; background-color: rgba(37, 99, 235, 0.08); }
+    body.editor-active [data-edit-key]:focus { outline: 2px solid #f59e0b; background-color: rgba(245, 158, 11, 0.12); }
+
+    .editor-only { display: none; }
+    body.editor-active .editor-only { display: flex; }
+
+    /* Value Tree Leaf Animation */
+    @keyframes floatLeaf {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-6px) rotate(2deg); }
+    }
+    .leaf-node { cursor: pointer; transition: transform 0.25s ease, filter 0.25s ease; animation: floatLeaf 4.5s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+    .leaf-node:nth-child(2n) { animation-delay: 0.7s; animation-duration: 5.2s; }
+    .leaf-node:nth-child(3n) { animation-delay: 1.4s; animation-duration: 4.8s; }
+    .leaf-node:hover { filter: drop-shadow(0 6px 12px rgba(16, 185, 129, 0.45)); transform: scale(1.08); }
+    .leaf-node.active-leaf ellipse { stroke: #f59e0b; stroke-width: 3.5; filter: drop-shadow(0 0 10px rgba(245, 158, 11, 0.7)); }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #0f3460; }
+
+    /* Official Report Card Print Styling */
+    @media print {
+      body * { visibility: hidden !important; }
+      .printable-active, .printable-active * { visibility: visible !important; }
+      .printable-active {
+        position: fixed !important; left: 0 !important; top: 0 !important;
+        width: 100% !important; background: #ffffff !important;
+        padding: 16px !important; box-shadow: none !important; border: none !important;
+      }
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-brand-gold/30 selection:text-brand-blue">
+
+  <!-- TOAST NOTIFICATIONS -->
+  <div id="toast-container" class="fixed bottom-16 right-4 z-[130] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- FLOATING EDITOR STATUS & PUBLISH BAR -->
+  <div id="editor-floating-bar" class="hidden fixed bottom-0 inset-x-0 z-50 bg-slate-950/95 text-white border-t-2 border-brand-gold px-4 py-2.5 shadow-2xl backdrop-blur-md no-print">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2 text-xs">
+      <div class="flex items-center gap-2.5">
+        <span class="inline-flex h-2.5 w-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+        <span class="font-bold text-amber-300">Editor Studio Active</span>
+        <span class="hidden md:inline text-slate-300">— Click any text to edit | Click "Fix Face" on photos</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <div id="sync-status-badge" class="inline-flex items-center gap-1.5 bg-emerald-600/20 border border-emerald-500/40 text-emerald-300 px-3 py-1 rounded-full font-bold">
+          <i class="fa-solid fa-cloud-check"></i> Live Cloud Ready
+        </div>
+        <button onclick="publishToLiveCloud()" class="btn-3d bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black px-4 py-1.5 rounded-xl border-b-4 border-emerald-800 flex items-center gap-1.5">
+          <i class="fa-solid fa-rocket"></i> Publish Live
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       TOP ANNOUNCEMENT BAR & EDITOR STUDIO TOOLBAR
+       ===================================================================== -->
+  <div class="bg-brand-blue text-white text-xs sm:text-sm border-b border-white/10 no-print">
+    <!-- Editor-Only Top Toolbar -->
+    <div id="editor-toolbar" class="hidden bg-amber-500 text-slate-950 px-4 py-2 border-b border-amber-600">
+      <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2 font-black text-xs sm:text-sm">
+          <i class="fa-solid fa-wand-magic-sparkles"></i> <span>EDITOR STUDIO</span>
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5">
+          <label class="cursor-pointer btn-3d bg-white text-brand-blue px-3 py-1.5 rounded-lg text-xs font-extrabold border-b-4 border-slate-300 flex items-center gap-1.5">
+            <i class="fa-solid fa-image"></i> Install Logo
+            <input type="file" accept="image/*" onchange="handleLogoUpload(event)" class="hidden" />
+          </label>
+          <button onclick="openErpHub('students')" class="btn-3d bg-purple-700 text-white px-3 py-1.5 rounded-lg text-xs font-bold border-b-4 border-purple-950 flex items-center gap-1.5">
+            <i class="fa-solid fa-users-gear"></i> Students &amp; Photos
+          </button>
+          <button onclick="openErpHub('marks')" class="btn-3d bg-indigo-700 text-white px-3 py-1.5 rounded-lg text-xs font-bold border-b-4 border-indigo-950 flex items-center gap-1.5">
+            <i class="fa-solid fa-file-csv"></i> 8-Section Marks
+          </button>
+          <button onclick="openErpHub('teachers')" class="btn-3d bg-teal-700 text-white px-3 py-1.5 rounded-lg text-xs font-bold border-b-4 border-teal-950 flex items-center gap-1.5">
+            <i class="fa-solid fa-chalkboard-user"></i> Teachers
+          </button>
+          <button onclick="openErpHub('media')" class="btn-3d bg-brand-blue text-white px-3 py-1.5 rounded-lg text-xs font-bold border-b-4 border-slate-900 flex items-center gap-1.5">
+            <i class="fa-solid fa-sliders"></i> Photos, Gallery &amp; Docs
+          </button>
+          <button onclick="openSecurityModal()" class="btn-3d bg-rose-700 text-white px-3 py-1.5 rounded-lg text-xs font-bold border-b-4 border-rose-950 flex items-center gap-1.5">
+            <i class="fa-solid fa-shield-halved"></i> Security / Password
+          </button>
+          <button onclick="publishToLiveCloud()" class="btn-3d bg-emerald-600 text-white px-3 py-1.5 rounded-lg text-xs font-extrabold border-b-4 border-emerald-800 flex items-center gap-1.5">
+            <i class="fa-solid fa-cloud-arrow-up"></i> Publish Live
+          </button>
+          <button onclick="exportBackupHTML()" class="btn-3d bg-slate-800 text-white px-3 py-1.5 rounded-lg text-xs font-bold border-b-4 border-slate-950 flex items-center gap-1.5">
+            <i class="fa-solid fa-download"></i> Backup HTML
+          </button>
+          <button onclick="exitEditorMode()" class="btn-3d bg-red-600 text-white px-3 py-1.5 rounded-lg text-xs font-bold border-b-4 border-red-800 flex items-center gap-1.5">
+            <i class="fa-solid fa-right-from-bracket"></i> Exit
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Public Announcement Row -->
+    <div class="max-w-7xl mx-auto px-4 py-2 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 flex-wrap">
+        <span data-edit-key="top-badge" class="inline-flex items-center gap-1.5 bg-brand-red text-white font-extrabold px-2.5 py-0.5 rounded-full text-[11px] tracking-wide shadow-sm animate-pulse">
+          ADMISSIONS OPEN 2027–28
+        </span>
+        <span data-edit-key="top-tagline" class="hidden lg:inline text-slate-200 font-medium">
+          Pioneer in Integrated Schooling for Class XI-XII + JEE / NEET / IISER / IOQM in North-East
+        </span>
+      </div>
+      <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
+        <a href="tel:+916002148062" class="hover:text-brand-gold transition flex items-center gap-1 font-semibold">
+          <i class="fa-solid fa-phone text-brand-gold"></i> <span data-edit-key="top-phone">6002148062</span>
+        </a>
+        <button onclick="openPortalRole('parent')" class="btn-3d bg-brand-gold text-slate-950 font-extrabold px-2.5 py-1 rounded-lg text-[11px] border-b-4 border-amber-700 hover:bg-amber-400">
+          <i class="fa-solid fa-user-shield mr-1"></i>Parent Portal
+        </button>
+        <button onclick="openPortalRole('teacher')" class="btn-3d bg-emerald-500 text-slate-950 font-extrabold px-2.5 py-1 rounded-lg text-[11px] border-b-4 border-emerald-800 hover:bg-emerald-400">
+          <i class="fa-solid fa-chalkboard-user mr-1"></i>Teacher Portal
+        </button>
+        <button onclick="openPortalRole('student')" class="btn-3d bg-sky-400 text-slate-950 font-extrabold px-2.5 py-1 rounded-lg text-[11px] border-b-4 border-sky-700 hover:bg-sky-300">
+          <i class="fa-solid fa-user-graduate mr-1"></i>Student Portal
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       STICKY HEADER WITH BORDERLESS LOGO & MULTI-VIEW NAVIGATION
+       ===================================================================== -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md shadow-sm border-b border-slate-200 no-print">
+    <div class="max-w-7xl mx-auto px-4 py-2.5 flex items-center justify-between gap-3">
+      <!-- Borderless Logo Area (NO BOX) -->
+      <a href="#home" onclick="switchView('home'); return false;" class="flex items-center gap-2 group shrink-0">
+        <img id="header-logo-img" src="" alt="Sai Vikash Sivasagar Logo" class="hidden w-auto object-contain" style="height: 52px;" />
+        <div id="header-logo-text" class="leading-tight">
+          <div class="flex items-baseline gap-2">
+            <span data-edit-key="brand-title" class="text-xl sm:text-2xl font-black text-brand-blue tracking-tight group-hover:text-brand-royalblue transition">SAI VIKASH</span>
+            <span data-edit-key="brand-bengali" class="text-sm sm:text-base font-bengali font-bold text-brand-red">সাই বিকাশ</span>
+          </div>
+          <p data-edit-key="brand-subtitle" class="text-[11px] font-bold text-slate-500 tracking-widest uppercase">Sivasagar, Assam</p>
+        </div>
+      </a>
+
+      <!-- Desktop Navigation -->
+      <nav class="hidden xl:flex items-center gap-1.5">
+        <button onclick="switchView('home')" data-nav="home" class="nav-btn btn-3d px-3 py-2 rounded-xl text-xs font-extrabold bg-brand-blue text-white border-b-4 border-slate-900">Home</button>
+        <button onclick="switchView('leadership')" data-nav="leadership" class="nav-btn btn-3d px-3 py-2 rounded-xl text-xs font-bold text-slate-700 bg-slate-100 hover:bg-brand-blue hover:text-white border-b-4 border-slate-300">Leadership &amp; Faculty</button>
+        <button onclick="switchView('toppers')" data-nav="toppers" class="nav-btn btn-3d px-3 py-2 rounded-xl text-xs font-bold text-amber-900 bg-amber-50 hover:bg-brand-gold hover:text-slate-950 border-b-4 border-amber-300">
+          <i class="fa-solid fa-crown mr-1 text-brand-gold"></i>Topper of the Week
+        </button>
+        <button onclick="switchView('gallery')" data-nav="gallery" class="nav-btn btn-3d px-3 py-2 rounded-xl text-xs font-bold text-slate-700 bg-slate-100 hover:bg-brand-blue hover:text-white border-b-4 border-slate-300">Gallery</button>
+        <button onclick="switchView('disclosure')" data-nav="disclosure" class="nav-btn btn-3d px-3 py-2 rounded-xl text-xs font-bold text-slate-700 bg-slate-100 hover:bg-brand-blue hover:text-white border-b-4 border-slate-300">Disclosure</button>
+        <button onclick="switchView('portals')" data-nav="portals" class="nav-btn btn-3d px-3 py-2 rounded-xl text-xs font-bold text-indigo-900 bg-indigo-50 hover:bg-indigo-600 hover:text-white border-b-4 border-indigo-200">
+          <i class="fa-solid fa-grid-2 mr-1"></i>Portals
+        </button>
+      </nav>
+
+      <!-- WhatsApp CTA + Mobile Menu -->
+      <div class="flex items-center gap-2">
+        <a href="https://wa.me/916002148062?text=Hello%20Sai%20Vikash%20Sivasagar%2C%20I%20would%20like%20to%20enquire%20about%20Admissions%202027-28." target="_blank" rel="noopener"
+           class="hidden sm:inline-flex btn-3d items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs px-4 py-2.5 rounded-xl border-b-4 border-emerald-800 shadow-sm">
+          <i class="fa-brands fa-whatsapp text-base"></i> WhatsApp Enquiry
+        </a>
+        <button onclick="toggleMobileDrawer()" aria-label="Toggle Menu" class="xl:hidden btn-3d p-2.5 rounded-xl bg-slate-100 text-brand-blue border-b-4 border-slate-300">
+          <i class="fa-solid fa-bars text-lg"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Drawer -->
+    <div id="mobile-drawer" class="hidden xl:hidden bg-white border-t border-slate-200 shadow-xl px-4 py-4 space-y-2">
+      <button onclick="switchView('home'); toggleMobileDrawer()" class="w-full text-left px-4 py-2.5 rounded-xl font-bold text-slate-700 bg-slate-50">Home</button>
+      <button onclick="switchView('leadership'); toggleMobileDrawer()" class="w-full text-left px-4 py-2.5 rounded-xl font-bold text-slate-700 bg-slate-50">Leadership &amp; Faculty</button>
+      <button onclick="switchView('toppers'); toggleMobileDrawer()" class="w-full text-left px-4 py-2.5 rounded-xl font-bold text-amber-900 bg-amber-50">Topper of the Week</button>
+      <button onclick="switchView('gallery'); toggleMobileDrawer()" class="w-full text-left px-4 py-2.5 rounded-xl font-bold text-slate-700 bg-slate-50">Photo &amp; Video Gallery</button>
+      <button onclick="switchView('disclosure'); toggleMobileDrawer()" class="w-full text-left px-4 py-2.5 rounded-xl font-bold text-slate-700 bg-slate-50">Mandatory Public Disclosure</button>
+      <button onclick="switchView('portals'); toggleMobileDrawer()" class="w-full text-left px-4 py-2.5 rounded-xl font-bold text-indigo-900 bg-indigo-50">Parent / Teacher / Student Portals</button>
+    </div>
+  </header>
+
+  <!-- =====================================================================
+       VIEW 1: HOME PAGE
+       ===================================================================== -->
+  <section id="view-home" class="page-view">
+
+    <!-- HERO SECTION -->
+    <div class="relative overflow-hidden bg-gradient-to-br from-brand-blue via-[#133e75] to-brand-teal text-white py-12 lg:py-16">
+      <div class="absolute -top-24 -right-24 w-96 h-96 bg-brand-gold/10 rounded-full blur-3xl pointer-events-none"></div>
+      <div class="max-w-7xl mx-auto px-4 relative z-10 grid lg:grid-cols-12 gap-8 items-center">
+        <div class="lg:col-span-7 space-y-6">
+          <div class="inline-flex flex-wrap items-center gap-2 bg-white/10 backdrop-blur-sm border border-white/20 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold">
+            <span data-edit-key="hero-badge" class="text-brand-gold">Integrated XI-XII + JEE / NEET / IISER / IOQM</span>
+            <span class="text-white/40">|</span>
+            <span data-edit-key="hero-badge-bn" class="font-bengali font-bold text-amber-300">সাই বিকাশ</span>
+          </div>
+          <h1 data-edit-key="hero-title" class="text-3xl sm:text-4xl lg:text-5xl font-black leading-tight tracking-tight">
+            Shaping North-East’s Future IITians, Doctors &amp; Scientists
+          </h1>
+          <p data-edit-key="hero-subtitle" class="text-slate-200 text-base sm:text-lg max-w-2xl leading-relaxed">
+            Pioneer in Integrated Schooling for Class XI-XII + JEE / NEET / IISER / IOQM in North-East. Where academic excellence meets Natural Intelligence and timeless human values.
+          </p>
+
+          <!-- 4 Key Stats -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-1">
+            <div class="bg-white/10 backdrop-blur-sm border border-white/15 rounded-2xl p-3.5 text-center">
+              <div data-edit-key="stat-1-num" class="text-2xl sm:text-3xl font-black text-brand-gold">33+</div>
+              <div data-edit-key="stat-1-label" class="text-[11px] font-semibold text-slate-200 mt-1">IOQM RMO Qualifiers</div>
+            </div>
+            <div class="bg-white/10 backdrop-blur-sm border border-white/15 rounded-2xl p-3.5 text-center">
+              <div data-edit-key="stat-2-num" class="text-2xl sm:text-3xl font-black text-emerald-300">98.65%</div>
+              <div data-edit-key="stat-2-label" class="text-[11px] font-semibold text-slate-200 mt-1">Top JEE / IIT</div>
+            </div>
+            <div class="bg-white/10 backdrop-blur-sm border border-white/15 rounded-2xl p-3.5 text-center">
+              <div data-edit-key="stat-3-num" class="text-2xl sm:text-3xl font-black text-sky-300">AIR 84</div>
+              <div data-edit-key="stat-3-label" class="text-[11px] font-semibold text-slate-200 mt-1">NISER / IISER</div>
+            </div>
+            <div class="bg-white/10 backdrop-blur-sm border border-white/15 rounded-2xl p-3.5 text-center">
+              <div data-edit-key="stat-4-num" class="text-2xl sm:text-3xl font-black text-amber-200">100%</div>
+              <div data-edit-key="stat-4-label" class="text-[11px] font-semibold text-slate-200 mt-1">Board &amp; Mentor Focus</div>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3 pt-2">
+            <button onclick="switchView('toppers')" class="btn-3d bg-brand-gold hover:bg-amber-400 text-slate-950 font-extrabold px-5 py-3 rounded-xl border-b-4 border-amber-700 shadow-lg flex items-center gap-2 text-sm">
+              <i class="fa-solid fa-crown"></i> Topper of the Week
+            </button>
+            <button onclick="openPortalRole('parent')" class="btn-3d bg-white/15 hover:bg-white/25 text-white font-bold px-5 py-3 rounded-xl border-b-4 border-white/30 backdrop-blur-sm flex items-center gap-2 text-sm">
+              <i class="fa-solid fa-sparkles text-brand-gold"></i> AI Smart Report Cards
+            </button>
+          </div>
+        </div>
+
+        <!-- Quick WhatsApp Enquiry Card -->
+        <div class="lg:col-span-5">
+          <div class="bg-white text-slate-800 rounded-3xl shadow-2xl p-6 sm:p-7 border-t-4 border-emerald-500">
+            <div class="flex items-center justify-between mb-4">
+              <div>
+                <span data-edit-key="enq-badge" class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full">Admissions 2027–28</span>
+                <h2 data-edit-key="enq-title" class="text-xl font-black text-brand-blue mt-1.5">Quick WhatsApp Enquiry</h2>
+              </div>
+              <div class="w-11 h-11 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-2xl">
+                <i class="fa-brands fa-whatsapp"></i>
+              </div>
+            </div>
+            <form onsubmit="submitWhatsAppEnquiry(event)" class="space-y-3.5">
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Student Full Name *</label>
+                <input type="text" id="enq-name" required placeholder="e.g., Aarav Baruah" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:border-brand-royalblue" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Parent / Student Mobile *</label>
+                <input type="tel" id="enq-phone" required placeholder="10-digit mobile number" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:border-brand-royalblue" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Select Program *</label>
+                <select id="enq-course" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold bg-white outline-none">
+                  <option>Integrated XI-XII + JEE</option>
+                  <option>Integrated XI-XII + NEET</option>
+                  <option>IISER (IAT) / NISER / IOQM</option>
+                  <option>Foundation (Class IX–X) &amp; Sai Super 30</option>
+                </select>
+              </div>
+              <button type="submit" class="w-full btn-3d bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold py-3.5 rounded-xl border-b-4 border-emerald-800 shadow-md flex items-center justify-center gap-2 text-sm">
+                <i class="fa-brands fa-whatsapp text-lg"></i> Send Instant WhatsApp Enquiry
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- AUTOMATED BIRTHDAY WISHES BANNER (LIVE FROM STUDENT DOBs) -->
+    <div class="bg-gradient-to-r from-amber-50 via-rose-50 to-amber-50 border-y border-amber-200 py-8">
+      <div class="max-w-7xl mx-auto px-4">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+          <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-brand-gold to-rose-500 text-white flex items-center justify-center text-xl shadow-md">
+              <i class="fa-solid fa-cake-candles"></i>
+            </div>
+            <div>
+              <h2 id="birthday-heading" class="text-xl sm:text-2xl font-black text-brand-blue">Happy Birthday, Sai Vikash Stars!</h2>
+              <p id="birthday-sub" class="text-xs sm:text-sm text-slate-600">Automatically celebrated from our live Student Database DOB records.</p>
+            </div>
+          </div>
+          <span id="birthday-date-pill" class="bg-white border border-amber-300 text-amber-900 font-extrabold text-xs px-3.5 py-1.5 rounded-full shadow-sm"></span>
+        </div>
+        <div id="birthday-cards-grid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </div>
+    </div>
+
+    <!-- ACADEMIC PROGRAMS -->
+    <div id="programs" class="py-16 bg-slate-50">
+      <div class="max-w-7xl mx-auto px-4">
+        <div class="text-center max-w-2xl mx-auto mb-10">
+          <span data-edit-key="prog-kicker" class="text-xs font-extrabold uppercase tracking-widest text-brand-royalblue bg-blue-50 px-3 py-1 rounded-full">Academic Excellence</span>
+          <h2 data-edit-key="prog-heading" class="text-3xl sm:text-4xl font-black text-brand-blue mt-3">Our Integrated Academic Programs</h2>
+          <p data-edit-key="prog-sub" class="text-slate-600 mt-2 text-sm sm:text-base">Synchronized Board + Competitive preparation across Science &amp; Arts streams with weekly tests and AI analytics.</p>
+        </div>
+        <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div class="bg-white rounded-2xl p-6 shadow-md border border-slate-200 hover:shadow-xl transition flex flex-col justify-between">
+            <div>
+              <div class="w-12 h-12 rounded-2xl bg-blue-100 text-brand-royalblue flex items-center justify-center text-2xl mb-4"><i class="fa-solid fa-atom"></i></div>
+              <h3 data-edit-key="prog-1-title" class="text-lg font-extrabold text-brand-blue">Integrated XI-XII + JEE</h3>
+              <p data-edit-key="prog-1-desc" class="text-sm text-slate-600 mt-2 leading-relaxed">Deep conceptual mastery in Physics, Chemistry &amp; Mathematics aligned with JEE Main, Advanced &amp; Boards.</p>
+            </div>
+            <a href="https://wa.me/916002148062?text=Enquiry%20for%20Integrated%20XI-XII%20%2B%20JEE" target="_blank" rel="noopener" class="mt-5 btn-3d w-full bg-emerald-600 text-white font-bold py-2.5 rounded-xl text-xs text-center border-b-4 border-emerald-800">Enquire on WhatsApp</a>
+          </div>
+          <div class="bg-white rounded-2xl p-6 shadow-md border border-slate-200 hover:shadow-xl transition flex flex-col justify-between">
+            <div>
+              <div class="w-12 h-12 rounded-2xl bg-red-100 text-brand-red flex items-center justify-center text-2xl mb-4"><i class="fa-solid fa-stethoscope"></i></div>
+              <h3 data-edit-key="prog-2-title" class="text-lg font-extrabold text-brand-blue">Integrated XI-XII + NEET</h3>
+              <p data-edit-key="prog-2-desc" class="text-sm text-slate-600 mt-2 leading-relaxed">NCERT mastery, high-yield Zoology, Botany, Physics &amp; Chemistry problem-solving, and weekly OMR tests.</p>
+            </div>
+            <a href="https://wa.me/916002148062?text=Enquiry%20for%20Integrated%20XI-XII%20%2B%20NEET" target="_blank" rel="noopener" class="mt-5 btn-3d w-full bg-emerald-600 text-white font-bold py-2.5 rounded-xl text-xs text-center border-b-4 border-emerald-800">Enquire on WhatsApp</a>
+          </div>
+          <div class="bg-white rounded-2xl p-6 shadow-md border border-slate-200 hover:shadow-xl transition flex flex-col justify-between">
+            <div>
+              <div class="w-12 h-12 rounded-2xl bg-teal-100 text-brand-teal flex items-center justify-center text-2xl mb-4"><i class="fa-solid fa-flask-vial"></i></div>
+              <h3 data-edit-key="prog-3-title" class="text-lg font-extrabold text-brand-blue">IISER (IAT) / NISER / IOQM</h3>
+              <p data-edit-key="prog-3-desc" class="text-sm text-slate-600 mt-2 leading-relaxed">Specialized research-aptitude and Olympiad training for IISERs (IAT), NISER (NEST), ISI, and IOQM/RMO.</p>
+            </div>
+            <a href="https://wa.me/916002148062?text=Enquiry%20for%20IISER%20IAT%20NISER%20IOQM" target="_blank" rel="noopener" class="mt-5 btn-3d w-full bg-emerald-600 text-white font-bold py-2.5 rounded-xl text-xs text-center border-b-4 border-emerald-800">Enquire on WhatsApp</a>
+          </div>
+          <div class="bg-white rounded-2xl p-6 shadow-md border border-slate-200 hover:shadow-xl transition flex flex-col justify-between">
+            <div>
+              <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center text-2xl mb-4"><i class="fa-solid fa-seedling"></i></div>
+              <h3 data-edit-key="prog-4-title" class="text-lg font-extrabold text-brand-blue">Foundation (IX–X) &amp; Sai Super 30</h3>
+              <p data-edit-key="prog-4-desc" class="text-sm text-slate-600 mt-2 leading-relaxed">Early analytical foundation in Science &amp; Maths plus merit scholarships through Sai Super 30.</p>
+            </div>
+            <a href="https://wa.me/916002148062?text=Enquiry%20for%20Foundation%20and%20Sai%20Super%2030" target="_blank" rel="noopener" class="mt-5 btn-3d w-full bg-emerald-600 text-white font-bold py-2.5 rounded-xl text-xs text-center border-b-4 border-emerald-800">Enquire on WhatsApp</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- HALL OF FAME -->
+    <div id="results" class="py-16 bg-white border-y border-slate-200">
+      <div class="max-w-7xl mx-auto px-4">
+        <div class="text-center max-w-3xl mx-auto mb-8">
+          <span class="text-xs font-extrabold uppercase tracking-widest text-brand-red bg-red-50 px-3 py-1 rounded-full">Proven Track Record</span>
+          <h2 data-edit-key="hof-heading" class="text-3xl sm:text-4xl font-black text-brand-blue mt-3">Hall of Fame — Our Proud Achievers</h2>
+        </div>
+
+        <div class="flex flex-wrap justify-center gap-2 mb-8">
+          <button onclick="filterHallOfFame('all', this)" class="hof-tab btn-3d px-4 py-2 rounded-xl text-xs font-extrabold bg-brand-blue text-white border-b-4 border-slate-900">All</button>
+          <button onclick="filterHallOfFame('medical', this)" class="hof-tab btn-3d px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 border-b-4 border-slate-300">Medical / NEET</button>
+          <button onclick="filterHallOfFame('engineering', this)" class="hof-tab btn-3d px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 border-b-4 border-slate-300">IIT / NIT / JEE</button>
+          <button onclick="filterHallOfFame('iat', this)" class="hof-tab btn-3d px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 border-b-4 border-slate-300">IISER (IAT)</button>
+          <button onclick="filterHallOfFame('ioqm', this)" class="hof-tab btn-3d px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 border-b-4 border-slate-300">IOQM</button>
+          <button onclick="filterHallOfFame('sports', this)" class="hof-tab btn-3d px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 border-b-4 border-slate-300">State Sports</button>
+        </div>
+
+        <!-- Spotlight: Arindam Manoj Phukon -->
+        <div class="hof-card mb-8 bg-gradient-to-r from-brand-blue via-[#143d73] to-brand-teal rounded-3xl p-6 sm:p-8 text-white shadow-xl border border-brand-gold/40" data-categories="medical engineering iat">
+          <div class="grid md:grid-cols-12 gap-6 items-center">
+            <div class="md:col-span-4">
+              <div class="relative rounded-2xl overflow-hidden border-4 border-brand-gold shadow-lg aspect-[4/3] bg-slate-900">
+                <img id="photo-arindam" onclick="openLightbox('photo-arindam', 'ARINDAM MANOJ PHUKON — NEIGRIHMS Shillong')" src="https://placehold.co/600x450/0f3460/f59e0b?text=ARINDAM+MANOJ+PHUKON" alt="Arindam Manoj Phukon" class="cms-photo w-full h-full cursor-pointer" />
+                <div class="editor-only absolute bottom-2 right-2 z-10">
+                  <button onclick="openFaceAdjuster('photo-arindam', 'Arindam Manoj Phukon')" class="bg-amber-500 text-slate-950 text-[11px] font-extrabold px-2.5 py-1.5 rounded-lg shadow"><i class="fa-solid fa-crop-simple mr-1"></i>Fix Face</button>
+                </div>
+              </div>
+            </div>
+            <div class="md:col-span-8 space-y-3">
+              <span class="inline-flex bg-brand-gold text-slate-950 font-black text-xs px-3 py-1 rounded-full">FEATURED ALL-ROUND SPOTLIGHT</span>
+              <h3 data-edit-key="arindam-name" class="text-2xl sm:text-3xl font-black">ARINDAM MANOJ PHUKON</h3>
+              <p data-edit-key="arindam-inst" class="text-amber-300 font-bold text-base">Selected for NEIGRIHMS, Shillong (MBBS)</p>
+              <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 pt-1">
+                <div class="bg-white/10 rounded-xl p-2.5 border border-white/15"><div class="text-[11px] text-slate-300">NEET State Rank</div><div class="text-base font-black text-brand-gold">Rank 86</div></div>
+                <div class="bg-white/10 rounded-xl p-2.5 border border-white/15"><div class="text-[11px] text-slate-300">JEE Main</div><div class="text-base font-black text-emerald-300">97.76 %ile</div></div>
+                <div class="bg-white/10 rounded-xl p-2.5 border border-white/15"><div class="text-[11px] text-slate-300">NISER (NEST)</div><div class="text-base font-black text-sky-300">AIR 84</div></div>
+                <div class="bg-white/10 rounded-xl p-2.5 border border-white/15"><div class="text-[11px] text-slate-300">IISER (IAT)</div><div class="text-base font-black text-sky-300">AIR 106</div></div>
+                <div class="bg-white/10 rounded-xl p-2.5 border border-white/15 col-span-2"><div class="text-[11px] text-slate-300">Class XII Boards</div><div class="text-base font-black text-white">95.2% Aggregate</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 5 Individual Achiever Cards -->
+        <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div class="hof-card bg-slate-50 rounded-2xl overflow-hidden border border-slate-200 shadow-md flex flex-col" data-categories="engineering">
+            <div class="relative aspect-[4/3] bg-slate-900 overflow-hidden">
+              <img id="photo-chirag" onclick="openLightbox('photo-chirag', 'CHIRAG AGARWAL — IIT Gandhinagar')" src="https://placehold.co/600x450/1d4ed8/ffffff?text=CHIRAG+AGARWAL" alt="Chirag Agarwal" class="cms-photo w-full h-full cursor-pointer" />
+              <span class="absolute top-3 left-3 bg-brand-royalblue text-white text-[10px] font-extrabold px-2.5 py-1 rounded-full">IIT SELECTION</span>
+              <div class="editor-only absolute bottom-2 right-2"><button onclick="openFaceAdjuster('photo-chirag', 'Chirag Agarwal')" class="bg-amber-500 text-slate-950 text-[11px] font-extrabold px-2.5 py-1 rounded-lg">Fix Face</button></div>
+            </div>
+            <div class="p-5">
+              <h3 data-edit-key="chirag-name" class="text-lg font-black text-brand-blue">CHIRAG AGARWAL</h3>
+              <p class="text-xs font-bold text-brand-royalblue mt-1">IIT Gandhinagar — B.Tech &amp; M.Tech Dual Degree</p>
+              <p class="mt-2 text-xs text-slate-700 font-semibold">JEE Main: 98.65%ile • State Rank: 7th • Class XII: 97.8%</p>
+            </div>
+          </div>
+
+          <div class="hof-card bg-slate-50 rounded-2xl overflow-hidden border border-slate-200 shadow-md flex flex-col" data-categories="engineering">
+            <div class="relative aspect-[4/3] bg-slate-900 overflow-hidden">
+              <img id="photo-angana" onclick="openLightbox('photo-angana', 'ANGANA LAHON — Top JEE / NIT Achiever')" src="https://placehold.co/600x450/0f3460/ffffff?text=ANGANA+LAHON" alt="Angana Lahon" class="cms-photo w-full h-full cursor-pointer" />
+              <span class="absolute top-3 left-3 bg-brand-blue text-white text-[10px] font-extrabold px-2.5 py-1 rounded-full">JEE / NIT</span>
+              <div class="editor-only absolute bottom-2 right-2"><button onclick="openFaceAdjuster('photo-angana', 'Angana Lahon')" class="bg-amber-500 text-slate-950 text-[11px] font-extrabold px-2.5 py-1 rounded-lg">Fix Face</button></div>
+            </div>
+            <div class="p-5">
+              <h3 data-edit-key="angana-name" class="text-lg font-black text-brand-blue">ANGANA LAHON</h3>
+              <p class="text-xs font-bold text-brand-royalblue mt-1">Top JEE / NIT Achiever</p>
+              <p class="mt-2 text-xs text-slate-600">Outstanding JEE Main &amp; Class XII Board performance through dedicated mentorship.</p>
+            </div>
+          </div>
+
+          <div class="hof-card bg-slate-50 rounded-2xl overflow-hidden border border-slate-200 shadow-md flex flex-col" data-categories="iat">
+            <div class="relative aspect-[4/3] bg-slate-900 overflow-hidden">
+              <img id="photo-iat" onclick="openLightbox('photo-iat', 'IAT (IISER) 2026 Qualifiers')" src="https://placehold.co/600x450/0f5c5c/ffffff?text=IAT+(IISER)+2026" alt="IAT 2026 Qualifiers" class="cms-photo w-full h-full cursor-pointer" />
+              <span class="absolute top-3 left-3 bg-brand-teal text-white text-[10px] font-extrabold px-2.5 py-1 rounded-full">IISER (IAT) 2026</span>
+              <div class="editor-only absolute bottom-2 right-2"><button onclick="openFaceAdjuster('photo-iat', 'IAT (IISER) 2026 Qualifiers')" class="bg-amber-500 text-slate-950 text-[11px] font-extrabold px-2.5 py-1 rounded-lg">Fix Face</button></div>
+            </div>
+            <div class="p-5">
+              <h3 data-edit-key="iat-name" class="text-lg font-black text-brand-blue">IAT (IISER) 2026 Qualifiers</h3>
+              <p class="text-xs font-bold text-brand-teal mt-1">Premier Pure Science &amp; Research Selections</p>
+              <p class="mt-2 text-xs text-slate-600">Top national ranks in IISER Aptitude Test (IAT) 2026 for BS-MS research careers.</p>
+            </div>
+          </div>
+
+          <div class="hof-card bg-slate-50 rounded-2xl overflow-hidden border border-slate-200 shadow-md flex flex-col" data-categories="ioqm">
+            <div class="relative aspect-[4/3] bg-slate-900 overflow-hidden">
+              <img id="photo-ioqm" onclick="openLightbox('photo-ioqm', 'IOQM 2026 Qualifiers')" src="https://placehold.co/600x450/4338ca/ffffff?text=IOQM+2026+QUALIFIERS" alt="IOQM 2026 Qualifiers" class="cms-photo w-full h-full cursor-pointer" />
+              <span class="absolute top-3 left-3 bg-indigo-700 text-white text-[10px] font-extrabold px-2.5 py-1 rounded-full">IOQM / RMO 2026</span>
+              <div class="editor-only absolute bottom-2 right-2"><button onclick="openFaceAdjuster('photo-ioqm', 'IOQM 2026 Qualifiers')" class="bg-amber-500 text-slate-950 text-[11px] font-extrabold px-2.5 py-1 rounded-lg">Fix Face</button></div>
+            </div>
+            <div class="p-5">
+              <h3 data-edit-key="ioqm-name" class="text-lg font-black text-brand-blue">IOQM 2026 Qualifiers</h3>
+              <p class="text-xs font-bold text-indigo-700 mt-1">33+ IOQM / RMO Olympiad Qualifiers</p>
+              <p class="mt-2 text-xs text-slate-600">Unmatched North-East leadership in Mathematical Olympiads (IOQM &amp; RMO).</p>
+            </div>
+          </div>
+
+          <div class="hof-card bg-slate-50 rounded-2xl overflow-hidden border border-slate-200 shadow-md flex flex-col" data-categories="sports">
+            <div class="relative aspect-[4/3] bg-slate-900 overflow-hidden">
+              <img id="photo-sports" onclick="openLightbox('photo-sports', 'State Swimming Champions')" src="https://placehold.co/600x450/c81e1e/ffffff?text=STATE+SWIMMING+CHAMPIONS" alt="State Swimming Champions" class="cms-photo w-full h-full cursor-pointer" />
+              <span class="absolute top-3 left-3 bg-brand-red text-white text-[10px] font-extrabold px-2.5 py-1 rounded-full">STATE SPORTS</span>
+              <div class="editor-only absolute bottom-2 right-2"><button onclick="openFaceAdjuster('photo-sports', 'State Swimming Champions')" class="bg-amber-500 text-slate-950 text-[11px] font-extrabold px-2.5 py-1 rounded-lg">Fix Face</button></div>
+            </div>
+            <div class="p-5">
+              <h3 data-edit-key="sports-name" class="text-lg font-black text-brand-blue">State Swimming Champions</h3>
+              <p class="text-xs font-bold text-brand-red mt-1">Assam State Aquatic Medals</p>
+              <p class="mt-2 text-xs text-slate-600">Balancing rigorous academics with state-level aquatic and sports excellence.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3D NATURAL VALUE TREE -->
+    <div id="values" class="py-16 bg-gradient-to-b from-emerald-50 via-white to-teal-50">
+      <div class="max-w-7xl mx-auto px-4">
+        <div class="text-center max-w-3xl mx-auto mb-10">
+          <span class="text-xs font-extrabold uppercase tracking-widest text-emerald-800 bg-emerald-100 px-3 py-1 rounded-full">Character &amp; Ethics</span>
+          <h2 class="text-3xl sm:text-4xl font-black text-brand-blue mt-3">3D Natural Value Tree</h2>
+          <p class="text-slate-600 mt-2 text-sm">Click any floating leaf to explore the 7 core values nurturing Natural Intelligence.</p>
+        </div>
+        <div class="grid lg:grid-cols-12 gap-8 items-center">
+          <div class="lg:col-span-7 bg-white rounded-3xl p-4 sm:p-6 shadow-xl border border-emerald-100 flex items-center justify-center">
+            <svg viewBox="0 0 560 440" class="w-full max-w-xl h-auto select-none">
+              <defs>
+                <linearGradient id="trunkGrad" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#5c3a21"/><stop offset="50%" stop-color="#8b5a2b"/><stop offset="100%" stop-color="#4a2e19"/></linearGradient>
+                <linearGradient id="leafG1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#10b981"/><stop offset="100%" stop-color="#047857"/></linearGradient>
+                <linearGradient id="leafG2" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#34d399"/><stop offset="100%" stop-color="#059669"/></linearGradient>
+              </defs>
+              <ellipse cx="280" cy="405" rx="145" ry="18" fill="#a7f3d0" opacity="0.65" />
+              <path d="M250,400 Q262,320 264,240 L296,240 Q298,320 312,400 Z" fill="url(#trunkGrad)" />
+              <path d="M275,260 Q210,220 150,210 M285,255 Q350,220 410,210 M278,245 Q230,175 185,125 M282,245 Q330,175 375,125 M280,245 L280,105" stroke="#7c4d25" stroke-width="10" stroke-linecap="round" fill="none" />
+              <rect x="195" y="388" width="170" height="26" rx="13" fill="#0f3460" />
+              <text x="280" y="405" text-anchor="middle" fill="#f59e0b" font-size="11" font-weight="800">NATURAL INTELLIGENCE</text>
+              <g class="leaf-node active-leaf" data-value="Truth" onclick="selectValueLeaf('Truth')"><ellipse cx="280" cy="72" rx="58" ry="30" fill="url(#leafG1)"/><text x="280" y="76" text-anchor="middle" fill="#fff" font-size="13" font-weight="800">Truth</text></g>
+              <g class="leaf-node" data-value="Respect" onclick="selectValueLeaf('Respect')"><ellipse cx="155" cy="118" rx="58" ry="30" fill="url(#leafG2)"/><text x="155" y="122" text-anchor="middle" fill="#fff" font-size="13" font-weight="800">Respect</text></g>
+              <g class="leaf-node" data-value="Responsibility" onclick="selectValueLeaf('Responsibility')"><ellipse cx="405" cy="118" rx="68" ry="30" fill="url(#leafG2)"/><text x="405" y="122" text-anchor="middle" fill="#fff" font-size="13" font-weight="800">Responsibility</text></g>
+              <g class="leaf-node" data-value="Empathy" onclick="selectValueLeaf('Empathy')"><ellipse cx="110" cy="205" rx="58" ry="30" fill="url(#leafG1)"/><text x="110" y="209" text-anchor="middle" fill="#fff" font-size="13" font-weight="800">Empathy</text></g>
+              <g class="leaf-node" data-value="Patriotism" onclick="selectValueLeaf('Patriotism')"><ellipse cx="280" cy="175" rx="62" ry="31" fill="#0f5c5c"/><text x="280" y="179" text-anchor="middle" fill="#fde68a" font-size="13" font-weight="800">Patriotism</text></g>
+              <g class="leaf-node" data-value="Gratitude" onclick="selectValueLeaf('Gratitude')"><ellipse cx="450" cy="205" rx="58" ry="30" fill="url(#leafG1)"/><text x="450" y="209" text-anchor="middle" fill="#fff" font-size="13" font-weight="800">Gratitude</text></g>
+              <g class="leaf-node" data-value="Righteousness" onclick="selectValueLeaf('Righteousness')"><ellipse cx="280" cy="268" rx="70" ry="29" fill="url(#leafG2)"/><text x="280" y="272" text-anchor="middle" fill="#fff" font-size="13" font-weight="800">Righteousness</text></g>
+            </svg>
+          </div>
+          <div class="lg:col-span-5 space-y-5">
+            <div class="bg-white rounded-3xl p-6 shadow-lg border-l-8 border-emerald-500">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-extrabold uppercase text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full">Core Value</span>
+                <i id="value-detail-icon" class="fa-solid fa-sun text-2xl text-brand-gold"></i>
+              </div>
+              <h3 id="value-detail-title" class="text-2xl font-black text-brand-blue mt-3">Truth</h3>
+              <p id="value-detail-desc" class="text-sm text-slate-600 mt-2 leading-relaxed">Intellectual honesty, scientific curiosity, and transparency in action.</p>
+            </div>
+            <div class="bg-brand-blue text-white rounded-2xl p-5 shadow-md flex items-start gap-4">
+              <div class="w-11 h-11 rounded-xl bg-brand-gold/20 text-brand-gold flex items-center justify-center text-xl shrink-0"><i class="fa-solid fa-brain"></i></div>
+              <div><h4 class="font-extrabold text-brand-gold">Natural Intelligence</h4><p class="text-xs text-slate-200 mt-1">Deep analytical thinking, intuition, and calm focus under exam pressure.</p></div>
+            </div>
+            <div class="bg-brand-teal text-white rounded-2xl p-5 shadow-md flex items-start gap-4">
+              <div class="w-11 h-11 rounded-xl bg-emerald-300/20 text-emerald-300 flex items-center justify-center text-xl shrink-0"><i class="fa-solid fa-hands-holding-heart"></i></div>
+              <div><h4 class="font-extrabold text-emerald-300">Student Counseling</h4><p class="text-xs text-slate-100 mt-1">Regular 1-on-1 academic &amp; emotional mentorship to keep every learner confident.</p></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       VIEW 2: LEADERSHIP & FACULTY PAGE
+       ===================================================================== -->
+  <section id="view-leadership" class="page-view hidden py-12 bg-slate-50 min-h-[75vh]">
+    <div class="max-w-7xl mx-auto px-4 space-y-12">
+      <div class="text-center max-w-3xl mx-auto">
+        <span class="text-xs font-extrabold uppercase tracking-widest text-brand-blue bg-blue-100 px-3 py-1 rounded-full">Guiding Pillars</span>
+        <h1 data-edit-key="lead-heading" class="text-3xl sm:text-4xl font-black text-brand-blue mt-2">Leadership &amp; Faculty</h1>
+        <p data-edit-key="lead-sub" class="text-sm sm:text-base text-slate-600 mt-2">Meet the visionary leadership and highly qualified subject experts mentoring Sai Vikash Sivasagar.</p>
+      </div>
+
+      <!-- MD Sir & Center Head Messages -->
+      <div class="grid lg:grid-cols-2 gap-8">
+        <!-- MD Sir Card -->
+        <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-xl border-t-4 border-brand-gold flex flex-col sm:flex-row gap-6 items-start">
+          <div class="relative w-full sm:w-44 shrink-0 aspect-[3/4] rounded-2xl overflow-hidden bg-slate-900 border-4 border-brand-blue/15 shadow-md">
+            <img id="photo-md" onclick="openLightbox('photo-md', 'Dr. P.S. Reddy — Managing Director, Sai Vikash')" src="https://placehold.co/450x600/0f3460/f59e0b?text=DR.+P.S.+REDDY" alt="Dr. P.S. Reddy" class="cms-photo w-full h-full cursor-pointer" />
+            <div class="editor-only absolute bottom-2 right-2">
+              <button onclick="openFaceAdjuster('photo-md', 'MD Sir — Dr. P.S. Reddy')" class="bg-amber-500 text-slate-950 text-[10px] font-extrabold px-2 py-1 rounded-lg shadow"><i class="fa-solid fa-crop-simple mr-1"></i>Adjust Photo</button>
+            </div>
+          </div>
+          <div class="space-y-2.5 flex-1">
+            <span class="text-[11px] font-extrabold uppercase tracking-wider bg-amber-100 text-amber-900 px-2.5 py-1 rounded-full">Managing Director's Message</span>
+            <h2 data-edit-key="md-name" class="text-2xl font-black text-brand-blue">Dr. P.S. Reddy</h2>
+            <p data-edit-key="md-desig" class="text-xs font-bold text-brand-royalblue uppercase tracking-wide">Managing Director, Sai Vikash</p>
+            <p data-edit-key="md-msg" class="text-sm text-slate-600 leading-relaxed italic">
+              "Our mission at Sai Vikash Sivasagar is to empower every student of Upper Assam with world-class integrated coaching for IIT, AIIMS, IISER, and Olympiads without leaving their hometown—anchored in discipline, Natural Intelligence, and strong human values."
+            </p>
+          </div>
+        </div>
+
+        <!-- Center Head Card -->
+        <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-xl border-t-4 border-brand-teal flex flex-col sm:flex-row gap-6 items-start">
+          <div class="relative w-full sm:w-44 shrink-0 aspect-[3/4] rounded-2xl overflow-hidden bg-slate-900 border-4 border-brand-teal/20 shadow-md">
+            <img id="photo-centerhead" onclick="openLightbox('photo-centerhead', 'Dr. Ashis Kumar Panda — Center Head, Sai Vikash Sivasagar')" src="https://placehold.co/450x600/0f5c5c/ffffff?text=DR.+ASHIS+KUMAR+PANDA" alt="Dr. Ashis Kumar Panda" class="cms-photo w-full h-full cursor-pointer" />
+            <div class="editor-only absolute bottom-2 right-2">
+              <button onclick="openFaceAdjuster('photo-centerhead', 'Center Head — Dr. Ashis Kumar Panda')" class="bg-amber-500 text-slate-950 text-[10px] font-extrabold px-2 py-1 rounded-lg shadow"><i class="fa-solid fa-crop-simple mr-1"></i>Adjust Photo</button>
+            </div>
+          </div>
+          <div class="space-y-2.5 flex-1">
+            <span class="text-[11px] font-extrabold uppercase tracking-wider bg-teal-100 text-teal-900 px-2.5 py-1 rounded-full">Center Head's Message</span>
+            <h2 data-edit-key="ch-name" class="text-2xl font-black text-brand-blue">Dr. Ashis Kumar Panda</h2>
+            <p data-edit-key="ch-desig" class="text-xs font-bold text-brand-teal uppercase tracking-wide">Center Head, Sai Vikash Sivasagar</p>
+            <p data-edit-key="ch-msg" class="text-sm text-slate-600 leading-relaxed italic">
+              "With weekly performance tracking, AI-powered individual action plans, and personal mentorship from our dedicated faculty, we ensure every student transforms potential into top national ranks."
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5 Highly Qualified Faculty Members (Order: Chemistry, Physics, Math, Zoology, Botany) -->
+      <div>
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-6">
+          <div>
+            <h2 class="text-2xl font-black text-brand-blue">Our Highly Qualified Faculty Members</h2>
+            <p class="text-xs sm:text-sm text-slate-600">Dedicated subject specialists for Chemistry, Physics, Mathematics, Zoology, and Botany.</p>
+          </div>
+        </div>
+        <div class="grid sm:grid-cols-2 lg:grid-cols-5 gap-5">
+          <!-- 1. Chemistry -->
+          <div class="bg-white rounded-2xl overflow-hidden shadow-md border border-slate-200 flex flex-col">
+            <div class="relative aspect-[4/4] bg-slate-900">
+              <img id="photo-fac-chem" onclick="openLightbox('photo-fac-chem', 'Mr. T. Sreenivas Rao — Chemistry Faculty')" src="https://placehold.co/400x400/0f5c5c/ffffff?text=CHEMISTRY+FACULTY" alt="Mr. T. Sreenivas Rao" class="cms-photo w-full h-full cursor-pointer" />
+              <span class="absolute top-2.5 left-2.5 bg-brand-teal text-white text-[10px] font-extrabold px-2.5 py-0.5 rounded-full">CHEMISTRY</span>
+              <div class="editor-only absolute bottom-2 right-2"><button onclick="openFaceAdjuster('photo-fac-chem', 'Chemistry — Mr. T. Sreenivas Rao')" class="bg-amber-500 text-slate-950 text-[10px] font-extrabold px-2 py-1 rounded-lg shadow"><i class="fa-solid fa-crop-simple mr-1"></i>Adjust</button></div>
+            </div>
+            <div class="p-4 flex-1">
+              <h3 data-edit-key="fac-chem-name" class="font-black text-brand-blue text-sm">Mr. T. Sreenivas Rao</h3>
+              <p data-edit-key="fac-chem-qual" class="text-[11px] font-bold text-brand-teal mt-0.5">Senior Chemistry Faculty</p>
+              <p data-edit-key="fac-chem-exp" class="text-[11px] text-slate-500 mt-1">25+ Years Experience • JEE &amp; NEET</p>
+            </div>
+          </div>
+
+          <!-- 2. Physics -->
+          <div class="bg-white rounded-2xl overflow-hidden shadow-md border border-slate-200 flex flex-col">
+            <div class="relative aspect-[4/4] bg-slate-900">
+              <img id="photo-fac-phy" onclick="openLightbox('photo-fac-phy', 'Mr. Jainendra Saha — Physics Faculty')" src="https://placehold.co/400x400/0f3460/f59e0b?text=PHYSICS+FACULTY" alt="Mr. Jainendra Saha" class="cms-photo w-full h-full cursor-pointer" />
+              <span class="absolute top-2.5 left-2.5 bg-brand-blue text-brand-gold text-[10px] font-extrabold px-2.5 py-0.5 rounded-full">PHYSICS</span>
+              <div class="editor-only absolute bottom-2 right-2"><button onclick="openFaceAdjuster('photo-fac-phy', 'Physics — Mr. Jainendra Saha')" class="bg-amber-500 text-slate-950 text-[10px] font-extrabold px-2 py-1 rounded-lg shadow"><i class="fa-solid fa-crop-simple mr-1"></i>Adjust</button></div>
+            </div>
+            <div class="p-4 flex-1">
+              <h3 data-edit-key="fac-phy-name" class="font-black text-brand-blue text-sm">Mr. Jainendra Saha</h3>
+              <p data-edit-key="fac-phy-qual" class="text-[11px] font-bold text-brand-royalblue mt-0.5">Senior Physics Faculty</p>
+              <p data-edit-key="fac-phy-exp" class="text-[11px] text-slate-500 mt-1">17+ Years Experience • JEE &amp; NEET</p>
+            </div>
+          </div>
+
+          <!-- 3. Mathematics -->
+          <div class="bg-white rounded-2xl overflow-hidden shadow-md border border-slate-200 flex flex-col">
+            <div class="relative aspect-[4/4] bg-slate-900">
+              <img id="photo-fac-math" onclick="openLightbox('photo-fac-math', 'Mr. Rousan Kumar Yadav — Mathematics Faculty (IIT Roorkee)')" src="https://placehold.co/400x400/1d4ed8/ffffff?text=MATH+FACULTY" alt="Mr. Rousan Kumar Yadav" class="cms-photo w-full h-full cursor-pointer" />
+              <span class="absolute top-2.5 left-2.5 bg-brand-royalblue text-white text-[10px] font-extrabold px-2.5 py-0.5 rounded-full">MATHEMATICS</span>
+              <div class="editor-only absolute bottom-2 right-2"><button onclick="openFaceAdjuster('photo-fac-math', 'Mathematics — Mr. Rousan Kumar Yadav')" class="bg-amber-500 text-slate-950 text-[10px] font-extrabold px-2 py-1 rounded-lg shadow"><i class="fa-solid fa-crop-simple mr-1"></i>Adjust</button></div>
+            </div>
+            <div class="p-4 flex-1">
+              <h3 data-edit-key="fac-math-name" class="font-black text-brand-blue text-sm">Mr. Rousan Kumar Yadav</h3>
+              <p data-edit-key="fac-math-qual" class="text-[11px] font-bold text-brand-royalblue mt-0.5">IIT Roorkee</p>
+              <p data-edit-key="fac-math-exp" class="text-[11px] text-slate-500 mt-1">Mathematics Faculty • JEE &amp; IOQM</p>
+            </div>
+          </div>
+
+          <!-- 4. Zoology -->
+          <div class="bg-white rounded-2xl overflow-hidden shadow-md border border-slate-200 flex flex-col">
+            <div class="relative aspect-[4/4] bg-slate-900">
+              <img id="photo-fac-zoo" onclick="openLightbox('photo-fac-zoo', 'Mr. Gopal Rao — Zoology Faculty')" src="https://placehold.co/400x400/c81e1e/ffffff?text=ZOOLOGY+FACULTY" alt="Mr. Gopal Rao" class="cms-photo w-full h-full cursor-pointer" />
+              <span class="absolute top-2.5 left-2.5 bg-brand-red text-white text-[10px] font-extrabold px-2.5 py-0.5 rounded-full">ZOOLOGY</span>
+              <div class="editor-only absolute bottom-2 right-2"><button onclick="openFaceAdjuster('photo-fac-zoo', 'Zoology — Mr. Gopal Rao')" class="bg-amber-500 text-slate-950 text-[10px] font-extrabold px-2 py-1 rounded-lg shadow"><i class="fa-solid fa-crop-simple mr-1"></i>Adjust</button></div>
+            </div>
+            <div class="p-4 flex-1">
+              <h3 data-edit-key="fac-zoo-name" class="font-black text-brand-blue text-sm">Mr. Gopal Rao</h3>
+              <p data-edit-key="fac-zoo-qual" class="text-[11px] font-bold text-brand-red mt-0.5">Senior Zoology Faculty</p>
+              <p data-edit-key="fac-zoo-exp" class="text-[11px] text-slate-500 mt-1">20+ Years Experience • NEET Specialist</p>
+            </div>
+          </div>
+
+          <!-- 5. Botany -->
+          <div class="bg-white rounded-2xl overflow-hidden shadow-md border border-slate-200 flex flex-col">
+            <div class="relative aspect-[4/4] bg-slate-900">
+              <img id="photo-fac-bot" onclick="openLightbox('photo-fac-bot', 'Ms. Pallavi Sarmah — Botany Faculty')" src="https://placehold.co/400x400/059669/ffffff?text=BOTANY+FACULTY" alt="Ms. Pallavi Sarmah" class="cms-photo w-full h-full cursor-pointer" />
+              <span class="absolute top-2.5 left-2.5 bg-emerald-700 text-white text-[10px] font-extrabold px-2.5 py-0.5 rounded-full">BOTANY</span>
+              <div class="editor-only absolute bottom-2 right-2"><button onclick="openFaceAdjuster('photo-fac-bot', 'Botany — Ms. Pallavi Sarmah')" class="bg-amber-500 text-slate-950 text-[10px] font-extrabold px-2 py-1 rounded-lg shadow"><i class="fa-solid fa-crop-simple mr-1"></i>Adjust</button></div>
+            </div>
+            <div class="p-4 flex-1">
+              <h3 data-edit-key="fac-bot-name" class="font-black text-brand-blue text-sm">Ms. Pallavi Sarmah</h3>
+              <p data-edit-key="fac-bot-qual" class="text-[11px] font-bold text-emerald-700 mt-0.5">Botany Faculty</p>
+              <p data-edit-key="fac-bot-exp" class="text-[11px] text-slate-500 mt-1">NEET &amp; IISER (IAT) Specialist</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       VIEW 3: TOPPER OF THE WEEK (AUTO-ANALYZED FROM UPLOADED MARKS)
+       ===================================================================== -->
+  <section id="view-toppers" class="page-view hidden py-12 bg-gradient-to-b from-slate-50 to-amber-50/40 min-h-[75vh]">
+    <div class="max-w-7xl mx-auto px-4 space-y-10">
+      <div class="text-center max-w-3xl mx-auto">
+        <span class="text-xs font-extrabold uppercase tracking-widest text-amber-900 bg-amber-100 px-3 py-1 rounded-full">Live Automated Leaderboard</span>
+        <h1 class="text-3xl sm:text-4xl font-black text-brand-blue mt-2"><i class="fa-solid fa-crown text-brand-gold mr-2"></i>Topper of the Week</h1>
+        <p class="text-sm text-slate-600 mt-2">Automatically calculated Top 3 performers from the latest uploaded exam sheets for XI JEE, XI NEET, XII JEE, and XII NEET.</p>
+      </div>
+      <div id="toppers-container" class="space-y-10"></div>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       VIEW 4: EVENT PHOTO & VIDEO GALLERY
+       ===================================================================== -->
+  <section id="view-gallery" class="page-view hidden py-12 bg-slate-50 min-h-[75vh]">
+    <div class="max-w-7xl mx-auto px-4">
+      <div class="flex flex-wrap items-end justify-between gap-4 mb-6">
+        <div>
+          <span class="text-xs font-extrabold uppercase tracking-widest text-brand-teal bg-teal-50 px-3 py-1 rounded-full">Campus &amp; Events Archive</span>
+          <h1 class="text-3xl sm:text-4xl font-black text-brand-blue mt-2">Event Photo &amp; Video Gallery</h1>
+        </div>
+        <div class="editor-only">
+          <button onclick="openErpHub('media')" class="btn-3d bg-emerald-600 text-white font-extrabold px-4 py-2.5 rounded-xl text-xs border-b-4 border-emerald-800">
+            <i class="fa-solid fa-cloud-arrow-up mr-1"></i> Bulk Upload Photos / Videos
+          </button>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-6 bg-white p-3 rounded-2xl border border-slate-200 shadow-sm">
+        <div class="flex flex-wrap gap-1.5">
+          <button onclick="setGalleryTypeFilter('all', this)" class="gal-type-btn px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-brand-blue text-white">All Media</button>
+          <button onclick="setGalleryTypeFilter('photo', this)" class="gal-type-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700">Photos</button>
+          <button onclick="setGalleryTypeFilter('video', this)" class="gal-type-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700">Videos</button>
+        </div>
+        <div class="flex items-center gap-2">
+          <select id="gallery-cat-select" onchange="renderGalleryGrid()" class="px-3 py-1.5 rounded-xl border border-slate-300 text-xs font-bold bg-slate-50 outline-none">
+            <option value="all">All Event Categories</option>
+            <option value="Academic & Exhibitions">Academic &amp; Exhibitions</option>
+            <option value="Sports & Swimming">Sports &amp; Swimming</option>
+            <option value="Cultural & Celebrations">Cultural &amp; Celebrations</option>
+            <option value="Campus Life">Campus Life</option>
+          </select>
+          <span id="gallery-count-badge" class="px-3 py-1.5 rounded-xl bg-blue-50 text-brand-blue text-xs font-extrabold">0 Items</span>
+        </div>
+      </div>
+
+      <div id="gallery-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5"></div>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       VIEW 5: MANDATORY PUBLIC DISCLOSURE
+       ===================================================================== -->
+  <section id="view-disclosure" class="page-view hidden py-12 bg-slate-50 min-h-[75vh]">
+    <div class="max-w-5xl mx-auto px-4">
+      <div class="flex flex-wrap items-center justify-between gap-4 mb-8">
+        <div>
+          <span class="text-xs font-extrabold uppercase tracking-widest text-brand-blue bg-blue-100 px-3 py-1 rounded-full">Transparency &amp; Governance</span>
+          <h1 class="text-2xl sm:text-3xl font-black text-brand-blue mt-2">Mandatory Public Disclosure</h1>
+        </div>
+        <button onclick="openErpHub('media')" class="editor-only btn-3d bg-brand-gold text-slate-950 font-bold px-4 py-2 rounded-xl text-xs border-b-4 border-amber-700">
+          <i class="fa-solid fa-plus mr-1"></i> Add Document
+        </button>
+      </div>
+      <div class="bg-white rounded-2xl shadow-md border border-slate-200 overflow-hidden">
+        <table class="w-full text-left border-collapse text-sm">
+          <thead>
+            <tr class="bg-brand-blue text-white text-xs uppercase">
+              <th class="py-3.5 px-4">Sl.</th><th class="py-3.5 px-4">Document Title</th><th class="py-3.5 px-4">Category</th><th class="py-3.5 px-4 text-right">Action</th>
+            </tr>
+          </thead>
+          <tbody id="disclosure-table-body" class="divide-y divide-slate-200"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       VIEW 6: PORTALS HUB (PARENT / TEACHER / STUDENT — 3-ROLE ERP)
+       ===================================================================== -->
+  <section id="view-portals" class="page-view hidden py-10 bg-slate-100 min-h-[80vh]">
+    <div class="max-w-6xl mx-auto px-4 space-y-6">
+      <!-- Role Switcher Tabs -->
+      <div class="bg-white p-2 rounded-2xl shadow-sm border border-slate-200 grid grid-cols-3 gap-2 no-print">
+        <button onclick="selectPortalRole('parent')" id="role-tab-parent" class="py-3 rounded-xl font-extrabold text-xs sm:text-sm bg-brand-blue text-white shadow">
+          <i class="fa-solid fa-user-shield mr-1.5"></i>Parent Portal
+        </button>
+        <button onclick="selectPortalRole('teacher')" id="role-tab-teacher" class="py-3 rounded-xl font-bold text-xs sm:text-sm bg-slate-100 text-slate-700 hover:bg-slate-200">
+          <i class="fa-solid fa-chalkboard-user mr-1.5"></i>Teacher Portal
+        </button>
+        <button onclick="selectPortalRole('student')" id="role-tab-student" class="py-3 rounded-xl font-bold text-xs sm:text-sm bg-slate-100 text-slate-700 hover:bg-slate-200">
+          <i class="fa-solid fa-user-graduate mr-1.5"></i>Student Portal
+        </button>
+      </div>
+
+      <!-- ==================== A. PARENT PORTAL ==================== -->
+      <div id="portal-panel-parent" class="bg-white rounded-3xl shadow-xl border border-slate-200 p-6 sm:p-8">
+        <!-- Parent Login -->
+        <div id="parent-login-box" class="max-w-md mx-auto py-4">
+          <div class="text-center mb-6">
+            <div class="w-14 h-14 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center text-2xl mx-auto mb-3"><i class="fa-solid fa-user-shield"></i></div>
+            <h2 class="text-2xl font-black text-brand-blue">Parent Portal Login</h2>
+            <p class="text-xs text-slate-500 mt-1">Only parents whose mobile number is registered in Editor-uploaded Student Data can log in.</p>
+          </div>
+          <form onsubmit="handleParentLogin(event)" class="space-y-4">
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Registered Parent Mobile Number *</label>
+              <input type="tel" id="parent-login-phone" required placeholder="Enter 10-digit registered mobile" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:border-brand-blue" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Student Roll No. (Optional if 1 child)</label>
+              <input type="text" id="parent-login-roll" placeholder="e.g., SV-XIIJEE-01" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:border-brand-blue" />
+            </div>
+            <button type="submit" class="w-full btn-3d bg-brand-blue text-white font-extrabold py-3 rounded-xl text-sm border-b-4 border-slate-950">Verify &amp; Open Student Profile</button>
+          </form>
+          <div class="mt-4 p-3 rounded-xl bg-slate-50 border border-slate-200 text-[11px] text-slate-600">
+            <strong class="text-brand-blue">Sample Test Credentials:</strong> Mobile <code>9864011111</code> (Aarav Baruah, XII JEE) or <code>9864022222</code> (Ananya Gogoi, XII NEET). Unregistered numbers are strictly blocked.
+          </div>
+        </div>
+
+        <!-- Parent Dashboard -->
+        <div id="parent-dashboard-box" class="hidden space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-4 bg-slate-50 p-4 rounded-2xl border border-slate-200 no-print">
+            <div class="flex items-center gap-3">
+              <img id="pd-avatar" src="" alt="Student" class="w-14 h-14 rounded-2xl object-cover border-2 border-brand-gold" />
+              <div>
+                <h3 id="pd-name" class="text-lg font-black text-brand-blue"></h3>
+                <p id="pd-meta" class="text-xs text-slate-600 font-semibold"></p>
+              </div>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="switchParentSubTab('report', this)" class="p-sub-btn px-3.5 py-2 rounded-xl text-xs font-extrabold bg-brand-blue text-white">Profile &amp; AI Report</button>
+              <button onclick="switchParentSubTab('fees', this)" class="p-sub-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-200 text-slate-700">Fee &amp; UPI QR</button>
+              <button onclick="printActiveReport('parent-printable')" class="btn-3d bg-emerald-600 text-white font-bold px-3.5 py-2 rounded-xl text-xs border-b-4 border-emerald-800"><i class="fa-solid fa-print mr-1"></i>Print</button>
+              <button onclick="logoutParent()" class="btn-3d bg-red-50 text-brand-red font-bold px-3.5 py-2 rounded-xl text-xs border-b-4 border-red-200">Logout</button>
+            </div>
+          </div>
+
+          <div id="parent-sub-report">
+            <div id="parent-printable" class="space-y-6">
+              <!-- Student Profile Card -->
+              <div class="flex flex-wrap items-center justify-between border-b-2 border-brand-blue pb-4 gap-3">
+                <div class="flex items-center gap-4">
+                  <img id="pd-rc-photo" src="" alt="Student" class="w-16 h-16 rounded-2xl object-cover border-2 border-brand-blue" />
+                  <div>
+                    <h3 class="text-base sm:text-lg font-black text-brand-blue">SAI VIKASH SIVASAGAR — SMART ACADEMIC REPORT CARD</h3>
+                    <p id="pd-rc-details" class="text-xs text-slate-600 font-semibold mt-0.5"></p>
+                  </div>
+                </div>
+                <span id="pd-grade-pill" class="bg-emerald-100 text-emerald-800 font-black px-3.5 py-1 rounded-full text-xs"></span>
+              </div>
+
+              <!-- Charts -->
+              <div class="grid md:grid-cols-2 gap-5">
+                <div class="bg-white p-4 rounded-2xl border border-slate-200"><h4 class="text-xs font-black text-brand-blue uppercase mb-2">Previous &amp; Present Score Trend (%)</h4><div class="h-52"><canvas id="parent-trend-chart"></canvas></div></div>
+                <div class="bg-white p-4 rounded-2xl border border-slate-200"><h4 class="text-xs font-black text-brand-blue uppercase mb-2">Subject-Wise Average</h4><div class="h-52"><canvas id="parent-subject-chart"></canvas></div></div>
+              </div>
+
+              <!-- Performance History Table -->
+              <div class="border border-slate-200 rounded-2xl overflow-hidden">
+                <div class="px-4 py-2.5 bg-slate-50 border-b border-slate-200 font-black text-xs text-brand-blue uppercase">Previous &amp; Present Exam Performances</div>
+                <div class="overflow-x-auto">
+                  <table class="w-full text-left text-xs">
+                    <thead><tr class="bg-slate-100 text-slate-600 uppercase"><th class="py-2 px-3">Exam</th><th class="py-2 px-3">Date</th><th class="py-2 px-3">Sub 1</th><th class="py-2 px-3">Sub 2</th><th class="py-2 px-3">Sub 3</th><th class="py-2 px-3">Total (%)</th><th class="py-2 px-3">Rank</th><th class="py-2 px-3">Remarks</th></tr></thead>
+                    <tbody id="pd-marks-tbody" class="divide-y divide-slate-100"></tbody>
+                  </table>
+                </div>
+              </div>
+
+              <!-- Automatic Google Gemini AI Smart Report Card -->
+              <div class="bg-gradient-to-br from-indigo-50 via-white to-blue-50 rounded-3xl p-5 border-2 border-indigo-200 space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center"><i class="fa-solid fa-sparkles"></i></div>
+                    <div>
+                      <h4 class="text-sm font-black text-brand-blue">Google Gemini AI Smart Report Card &amp; 4-Week Action Plan</h4>
+                      <p class="text-[11px] text-slate-600">Automatically generated &amp; updated whenever new marksheets are uploaded.</p>
+                    </div>
+                  </div>
+                  <button onclick="runGeminiForStudent(activeParentStudent, 'parent', true)" class="no-print btn-3d bg-indigo-600 text-white font-bold px-3.5 py-2 rounded-xl text-xs border-b-4 border-indigo-900">
+                    <i class="fa-solid fa-rotate mr-1"></i>Regenerate AI Report
+                  </button>
+                </div>
+                <div id="parent-ai-loading" class="hidden py-6 text-center text-xs font-bold text-indigo-700"><i class="fa-solid fa-spinner fa-spin mr-2"></i>Generating Google Gemini AI Smart Report Card &amp; Action Plan...</div>
+                <div id="parent-ai-output" class="space-y-3 text-xs sm:text-sm"></div>
+              </div>
+            </div>
+          </div>
+
+          <div id="parent-sub-fees" class="hidden grid md:grid-cols-2 gap-6 items-center">
+            <div class="bg-slate-50 p-5 rounded-2xl border border-slate-200 space-y-2 text-sm">
+              <h4 class="font-black text-brand-blue text-base">Official Fee Desk</h4>
+              <p>Accounts Helpline: <strong>+91 60021 48062</strong></p>
+              <p>Campus: <strong>B.G. Road, ONGC Colony Tiniali, Sivasagar</strong></p>
+              <p class="text-xs text-slate-500">Share payment screenshot on WhatsApp 6002148062 for instant receipt.</p>
+            </div>
+            <div class="bg-white p-5 rounded-2xl border-2 border-dashed border-brand-blue/30 text-center">
+              <img id="upi-qr-img" src="https://placehold.co/260x260/ffffff/0f3460?text=SAI+VIKASH+UPI+QR" alt="UPI QR" class="w-48 h-48 mx-auto rounded-xl object-contain" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== B. TEACHER PORTAL ==================== -->
+      <div id="portal-panel-teacher" class="hidden bg-white rounded-3xl shadow-xl border border-slate-200 p-6 sm:p-8">
+        <div id="teacher-login-box" class="max-w-md mx-auto py-4">
+          <div class="text-center mb-6">
+            <div class="w-14 h-14 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-2xl mx-auto mb-3"><i class="fa-solid fa-chalkboard-user"></i></div>
+            <h2 class="text-2xl font-black text-brand-blue">Teacher Portal Login</h2>
+            <p class="text-xs text-slate-500 mt-1">Only teachers whose Name and Phone Number were uploaded by Editor can log in.</p>
+          </div>
+          <form onsubmit="handleTeacherLogin(event)" class="space-y-4">
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Teacher Full Name *</label>
+              <input type="text" id="teacher-login-name" required placeholder="e.g., Mr. T. Sreenivas Rao" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:border-emerald-600" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Registered Mobile Number *</label>
+              <input type="tel" id="teacher-login-phone" required placeholder="10-digit registered mobile" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:border-emerald-600" />
+            </div>
+            <button type="submit" class="w-full btn-3d bg-emerald-600 text-white font-extrabold py-3 rounded-xl text-sm border-b-4 border-emerald-800">Enter Teacher Workspace</button>
+          </form>
+          <div class="mt-4 p-3 rounded-xl bg-slate-50 border border-slate-200 text-[11px] text-slate-600">
+            <strong class="text-emerald-800">Sample Teacher Login:</strong> Name: <code>Mr. T. Sreenivas Rao</code> | Phone: <code>9864099001</code>
+          </div>
+        </div>
+
+        <div id="teacher-dashboard-box" class="hidden space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-3 bg-emerald-50 p-4 rounded-2xl border border-emerald-200">
+            <div>
+              <h3 id="td-header" class="text-lg font-black text-brand-blue"></h3>
+              <p id="td-meta" class="text-xs text-emerald-800 font-semibold"></p>
+            </div>
+            <button onclick="logoutTeacher()" class="btn-3d bg-red-50 text-brand-red font-bold px-3.5 py-2 rounded-xl text-xs border-b-4 border-red-200">Logout</button>
+          </div>
+
+          <div class="grid lg:grid-cols-12 gap-6">
+            <!-- Post Assignment Form -->
+            <form onsubmit="handlePostAssignment(event)" class="lg:col-span-5 bg-slate-50 p-5 rounded-2xl border border-slate-200 space-y-3 text-xs">
+              <h4 class="font-black text-brand-blue uppercase text-sm"><i class="fa-solid fa-paper-plane mr-1.5 text-emerald-600"></i>Post Assignment / Study Material</h4>
+              <select id="asgn-section" required class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-bold">
+                <option value="XI JEE">XI JEE</option><option value="XI NEET">XI NEET</option><option value="XI SC">XI SC</option>
+                <option value="XII JEE">XII JEE</option><option value="XII NEET">XII NEET</option><option value="XII SC">XII SC</option>
+                <option value="XI Arts">XI Arts</option><option value="XII Arts">XII Arts</option>
+              </select>
+              <input type="text" id="asgn-subject" required placeholder="Subject (e.g., Physics / Maths)" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+              <input type="text" id="asgn-title" required placeholder="Assignment Title" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+              <input type="date" id="asgn-due" required class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+              <textarea id="asgn-desc" rows="3" required placeholder="Instructions, textbook exercises, or drive link..." class="w-full px-3 py-2 rounded-xl border border-slate-300"></textarea>
+              <button type="submit" class="w-full btn-3d bg-emerald-600 text-white font-extrabold py-2.5 rounded-xl border-b-4 border-emerald-800">Publish Assignment to Students</button>
+            </form>
+
+            <!-- Active Assignments & Section Roster -->
+            <div class="lg:col-span-7 space-y-5">
+              <div class="bg-white rounded-2xl border border-slate-200 p-4">
+                <h4 class="font-black text-brand-blue text-xs uppercase mb-3">Published Assignments</h4>
+                <div id="td-assignments-list" class="space-y-2.5 max-h-60 overflow-y-auto"></div>
+              </div>
+              <div class="bg-white rounded-2xl border border-slate-200 p-4">
+                <div class="flex items-center justify-between mb-3">
+                  <h4 class="font-black text-brand-blue text-xs uppercase">Section Roster &amp; Performance</h4>
+                  <select id="td-roster-filter" onchange="renderTeacherRoster()" class="px-2.5 py-1 rounded-lg border border-slate-300 text-xs font-bold">
+                    <option value="ALL">All 8 Sections</option>
+                    <option value="XI JEE">XI JEE</option><option value="XI NEET">XI NEET</option><option value="XI SC">XI SC</option>
+                    <option value="XII JEE">XII JEE</option><option value="XII NEET">XII NEET</option><option value="XII SC">XII SC</option>
+                    <option value="XI Arts">XI Arts</option><option value="XII Arts">XII Arts</option>
+                  </select>
+                </div>
+                <div id="td-roster-body" class="space-y-2 max-h-60 overflow-y-auto text-xs"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== C. STUDENT PORTAL ==================== -->
+      <div id="portal-panel-student" class="hidden bg-white rounded-3xl shadow-xl border border-slate-200 p-6 sm:p-8">
+        <div id="student-login-box" class="max-w-md mx-auto py-4">
+          <div class="text-center mb-6">
+            <div class="w-14 h-14 rounded-2xl bg-sky-100 text-sky-700 flex items-center justify-center text-2xl mx-auto mb-3"><i class="fa-solid fa-user-graduate"></i></div>
+            <h2 class="text-2xl font-black text-brand-blue">Student Portal Login</h2>
+            <p class="text-xs text-slate-500 mt-1">Sign in with your Roll No. and Registered Mobile Number.</p>
+          </div>
+          <form onsubmit="handleStudentLogin(event)" class="space-y-4">
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Student Roll No. *</label>
+              <input type="text" id="student-login-roll" required placeholder="e.g., SV-XIIJEE-01" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:border-sky-600" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Registered Mobile Number *</label>
+              <input type="tel" id="student-login-phone" required placeholder="10-digit mobile number" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:border-sky-600" />
+            </div>
+            <button type="submit" class="w-full btn-3d bg-sky-600 text-white font-extrabold py-3 rounded-xl text-sm border-b-4 border-sky-900">Open My Dashboard</button>
+          </form>
+          <div class="mt-4 p-3 rounded-xl bg-slate-50 border border-slate-200 text-[11px] text-slate-600">
+            <strong class="text-sky-800">Sample Student Login:</strong> Roll No: <code>SV-XIIJEE-01</code> | Mobile: <code>9864011111</code>
+          </div>
+        </div>
+
+        <div id="student-dashboard-box" class="hidden space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-3 bg-sky-50 p-4 rounded-2xl border border-sky-200">
+            <div class="flex items-center gap-3">
+              <img id="sd-avatar" src="" alt="Student" class="w-14 h-14 rounded-2xl object-cover border-2 border-sky-500" />
+              <div>
+                <h3 id="sd-name" class="text-lg font-black text-brand-blue"></h3>
+                <p id="sd-meta" class="text-xs text-sky-800 font-semibold"></p>
+              </div>
+            </div>
+            <div class="flex gap-2">
+              <button onclick="switchStudentSubTab('assignments', this)" class="s-sub-btn px-3.5 py-2 rounded-xl text-xs font-extrabold bg-brand-blue text-white">My Assignments</button>
+              <button onclick="switchStudentSubTab('performance', this)" class="s-sub-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-200 text-slate-700">My Marks &amp; AI Plan</button>
+              <button onclick="logoutStudent()" class="btn-3d bg-red-50 text-brand-red font-bold px-3.5 py-2 rounded-xl text-xs border-b-4 border-red-200">Logout</button>
+            </div>
+          </div>
+
+          <!-- Student Assignments Tab -->
+          <div id="student-sub-assignments" class="space-y-3">
+            <h4 class="font-black text-brand-blue text-sm uppercase">Teacher Assignments for Your Section</h4>
+            <div id="sd-assignments-list" class="grid md:grid-cols-2 gap-4"></div>
+          </div>
+
+          <!-- Student Performance & AI Tab -->
+          <div id="student-sub-performance" class="hidden space-y-5">
+            <div class="h-56 bg-white p-4 rounded-2xl border border-slate-200"><canvas id="student-trend-chart"></canvas></div>
+            <div class="border border-slate-200 rounded-2xl overflow-hidden">
+              <div class="px-4 py-2.5 bg-slate-50 border-b border-slate-200 font-black text-xs text-brand-blue uppercase">My Exam History</div>
+              <div class="overflow-x-auto">
+                <table class="w-full text-left text-xs">
+                  <thead>
+                    <tr class="bg-slate-100 text-slate-600 uppercase">
+                      <th class="py-2 px-3">Exam</th><th class="py-2 px-3">Date</th><th class="py-2 px-3">Total (%)</th><th class="py-2 px-3">Rank</th><th class="py-2 px-3">Remarks</th>
+                    </tr>
+                  </thead>
+                  <tbody id="sd-marks-tbody" class="divide-y divide-slate-100"></tbody>
+                </table>
+              </div>
+            </div>
+            <div class="bg-gradient-to-br from-indigo-50 via-white to-sky-50 rounded-3xl p-5 border-2 border-indigo-200 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <h4 class="text-sm font-black text-brand-blue"><i class="fa-solid fa-sparkles text-indigo-600 mr-1.5"></i>My Gemini AI Smart Coach &amp; 4-Week Study Plan</h4>
+                <button onclick="runGeminiForStudent(activeStudentUser, 'student', true)" class="btn-3d bg-indigo-600 text-white font-bold px-3 py-1.5 rounded-xl text-xs border-b-4 border-indigo-900">
+                  <i class="fa-solid fa-rotate mr-1"></i>Refresh AI Plan
+                </button>
+              </div>
+              <div id="student-ai-loading" class="hidden py-5 text-center text-xs font-bold text-indigo-700"><i class="fa-solid fa-spinner fa-spin mr-2"></i>Generating your personalized Gemini AI Study Plan...</div>
+              <div id="student-ai-output" class="space-y-3 text-xs sm:text-sm"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       CONTACT & FOOTER
+       ===================================================================== -->
+  <footer id="contact" class="bg-brand-blue text-slate-200 pt-14 pb-16 border-t-4 border-brand-gold no-print">
+    <div class="max-w-7xl mx-auto px-4 grid md:grid-cols-3 gap-10 pb-10 border-b border-white/10">
+      <div class="space-y-3">
+        <div>
+          <img id="footer-logo-img" src="" alt="Sai Vikash Logo" class="hidden w-auto object-contain" style="height: 48px;" />
+          <div id="footer-logo-text" class="flex items-baseline gap-2">
+            <span class="text-2xl font-black text-white">SAI VIKASH</span>
+            <span class="font-bengali font-bold text-brand-gold text-base">সাই বিকাশ</span>
+          </div>
+        </div>
+        <p data-edit-key="footer-desc" class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+          Pioneer in Integrated Schooling for Class XI-XII + JEE / NEET / IISER / IOQM in North-East. Building future leaders with Natural Intelligence and timeless human values.
+        </p>
+      </div>
+
+      <div class="space-y-3">
+        <h3 class="text-base font-extrabold text-brand-gold uppercase tracking-wider">Campus Address</h3>
+        <p class="text-sm flex items-start gap-2.5">
+          <i class="fa-solid fa-location-dot text-brand-gold mt-1"></i>
+          <span data-edit-key="footer-address">B.G. Road, ONGC Colony Tiniali, Sivasagar, Assam — 785640</span>
+        </p>
+        <p class="text-sm flex items-center gap-2.5">
+          <i class="fa-solid fa-phone text-brand-gold"></i>
+          <a href="tel:+916002148062" class="hover:text-white font-bold">+91 60021 48062</a>
+        </p>
+        <p class="text-sm flex items-center gap-2.5">
+          <i class="fa-brands fa-whatsapp text-emerald-400"></i>
+          <a href="https://wa.me/916002148062" target="_blank" rel="noopener" class="hover:text-white font-bold">WhatsApp: 6002148062</a>
+        </p>
+      </div>
+
+      <div class="space-y-3">
+        <h3 class="text-base font-extrabold text-brand-gold uppercase tracking-wider">Quick Access</h3>
+        <p data-edit-key="footer-timing" class="text-sm text-slate-300">Mon – Sat: 8:30 AM – 5:30 PM</p>
+        <div class="pt-2 flex flex-wrap gap-2">
+          <button onclick="openPortalRole('parent')" class="btn-3d bg-brand-gold text-slate-950 font-bold text-xs px-3 py-2 rounded-lg border-b-4 border-amber-700">Parent Portal</button>
+          <button onclick="openPortalRole('teacher')" class="btn-3d bg-emerald-500 text-slate-950 font-bold text-xs px-3 py-2 rounded-lg border-b-4 border-emerald-800">Teacher Portal</button>
+          <button onclick="openPortalRole('student')" class="btn-3d bg-sky-400 text-slate-950 font-bold text-xs px-3 py-2 rounded-lg border-b-4 border-sky-700">Student Portal</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="max-w-7xl mx-auto px-4 pt-6 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-400">
+      <p data-edit-key="footer-copy">&copy; 2026–2027 Sai Vikash Sivasagar (www.sivasagarsaivikash.com). All Rights Reserved.</p>
+      <button onclick="openEditorLoginModal()" class="text-slate-400 hover:text-brand-gold transition flex items-center gap-1.5 font-medium">
+        <i class="fa-solid fa-lock text-[10px]"></i> Editor Login
+      </button>
+    </div>
+  </footer>
+
+  <!-- =====================================================================
+       MODALS: LIGHTBOX, VIDEO PLAYER, FACE ADJUSTER, EDITOR LOGIN & ERP HUB
+       ===================================================================== -->
+  <!-- Lightbox Modal -->
+  <div id="lightbox-modal" class="hidden fixed inset-0 z-[100] bg-black/90 backdrop-blur-sm flex items-center justify-center p-4" onclick="closeLightbox()">
+    <div class="relative max-w-4xl w-full bg-slate-900 rounded-2xl overflow-hidden shadow-2xl border border-white/10" onclick="event.stopPropagation()">
+      <button onclick="closeLightbox()" class="absolute top-3 right-3 z-10 w-10 h-10 rounded-full bg-black/60 hover:bg-brand-red text-white flex items-center justify-center"><i class="fa-solid fa-xmark text-lg"></i></button>
+      <img id="lightbox-img" src="" alt="Full View" class="w-full max-h-[78vh] object-contain bg-black" />
+      <div id="lightbox-caption" class="p-4 text-center text-sm font-bold text-white bg-slate-900 border-t border-white/10"></div>
+    </div>
+  </div>
+
+  <!-- Video Player Modal -->
+  <div id="video-modal" class="hidden fixed inset-0 z-[100] bg-black/90 backdrop-blur-sm flex items-center justify-center p-4" onclick="closeVideoModal()">
+    <div class="relative max-w-4xl w-full bg-slate-900 rounded-2xl overflow-hidden shadow-2xl border border-white/10" onclick="event.stopPropagation()">
+      <div class="flex items-center justify-between px-4 py-3 bg-slate-950 border-b border-white/10">
+        <h3 id="video-modal-title" class="text-sm font-bold text-white truncate">Video</h3>
+        <button onclick="closeVideoModal()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-brand-red text-white flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div id="video-player-container" class="aspect-video bg-black w-full"></div>
+    </div>
+  </div>
+
+  <!-- Face & Framing Adjuster Modal -->
+  <div id="face-adjuster-modal" class="hidden fixed inset-0 z-[95] bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
+    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-2xl overflow-hidden border border-slate-200">
+      <div class="bg-brand-blue text-white px-6 py-4 flex items-center justify-between">
+        <div>
+          <h3 class="font-black text-base flex items-center gap-2"><i class="fa-solid fa-crop-simple text-brand-gold"></i> Adjust Photo &amp; Box Framing</h3>
+          <p id="fa-slot-title" class="text-xs text-slate-300">Adjusting photo</p>
+        </div>
+        <button onclick="closeFaceAdjuster()" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-brand-red flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="p-6 space-y-5">
+        <div class="space-y-2">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-bold text-slate-600"><i class="fa-solid fa-hand-pointer text-brand-royalblue mr-1"></i> Drag photo inside the box to position face</span>
+            <label class="cursor-pointer bg-brand-blue text-white px-3 py-1.5 rounded-lg hover:bg-blue-900 font-extrabold">
+              <i class="fa-solid fa-upload mr-1"></i> Upload / Replace Photo
+              <input type="file" accept="image/*" onchange="handleAdjusterPhotoReplace(event)" class="hidden" />
+            </label>
+          </div>
+          <div id="fa-preview-box" class="relative w-full max-w-md mx-auto aspect-[4/3] rounded-2xl overflow-hidden bg-slate-900 border-4 border-brand-gold cursor-move select-none touch-none">
+            <img id="fa-preview-img" src="" alt="Preview" class="w-full h-full pointer-events-none select-none" />
+          </div>
+        </div>
+        <div class="flex flex-wrap justify-center gap-2">
+          <button type="button" onclick="applyFramingPreset('face')" class="btn-3d bg-emerald-50 text-emerald-800 border border-emerald-200 border-b-4 px-3 py-1.5 rounded-xl text-xs font-extrabold">Focus Face (Top)</button>
+          <button type="button" onclick="applyFramingPreset('center')" class="btn-3d bg-blue-50 text-brand-blue border border-blue-200 border-b-4 px-3 py-1.5 rounded-xl text-xs font-extrabold">Fill Box (Center)</button>
+          <button type="button" onclick="applyFramingPreset('full')" class="btn-3d bg-amber-50 text-amber-900 border border-amber-200 border-b-4 px-3 py-1.5 rounded-xl text-xs font-extrabold">Fit Full Photo (No Cut)</button>
+          <button type="button" onclick="applyFramingPreset('reset')" class="btn-3d bg-slate-100 text-slate-700 border border-slate-300 border-b-4 px-3 py-1.5 rounded-xl text-xs font-bold">Reset Default</button>
+        </div>
+        <div class="grid sm:grid-cols-3 gap-4 text-xs">
+          <div>
+            <div class="flex justify-between font-bold text-slate-700 mb-1"><span>Vertical (Up/Down)</span><span id="fa-y-val">20%</span></div>
+            <input type="range" id="fa-y-slider" min="0" max="100" value="20" oninput="updateAdjusterFromSliders()" class="w-full accent-brand-royalblue" />
+          </div>
+          <div>
+            <div class="flex justify-between font-bold text-slate-700 mb-1"><span>Horizontal (Left/Right)</span><span id="fa-x-val">50%</span></div>
+            <input type="range" id="fa-x-slider" min="0" max="100" value="50" oninput="updateAdjusterFromSliders()" class="w-full accent-brand-royalblue" />
+          </div>
+          <div>
+            <div class="flex justify-between font-bold text-slate-700 mb-1"><span>Zoom (In/Out)</span><span id="fa-z-val">100%</span></div>
+            <input type="range" id="fa-z-slider" min="50" max="200" value="100" oninput="updateAdjusterFromSliders()" class="w-full accent-brand-royalblue" />
+          </div>
+        </div>
+        <div class="flex justify-end gap-2 pt-2 border-t border-slate-200">
+          <button type="button" onclick="closeFaceAdjuster()" class="px-4 py-2.5 rounded-xl text-xs font-bold text-slate-600 bg-slate-100">Cancel</button>
+          <button type="button" onclick="saveFaceAdjuster()" class="btn-3d bg-emerald-600 text-white font-extrabold px-6 py-2.5 rounded-xl text-xs border-b-4 border-emerald-800">Save Box Framing</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Editor Login & Forgot Password Recovery Modal -->
+  <div id="editor-login-modal" class="hidden fixed inset-0 z-[95] bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-sm p-6 border border-slate-200">
+      <div class="flex justify-between items-center mb-4">
+        <h3 id="editor-modal-title" class="font-black text-brand-blue"><i class="fa-solid fa-lock text-brand-gold mr-2"></i>Editor Login</h3>
+        <button onclick="closeEditorLoginModal()" class="text-slate-400 hover:text-brand-red"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+
+      <!-- VIEW 1: BLANK EDITOR LOGIN -->
+      <div id="editor-login-view">
+        <form onsubmit="handleEditorLogin(event)" class="space-y-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Editor Password</label>
+            <input type="password" id="editor-password-input" required value="" placeholder="" autocomplete="off"
+              class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:border-brand-blue" />
+          </div>
+          <button type="submit" class="w-full btn-3d bg-brand-blue text-white font-extrabold py-3 rounded-xl text-sm border-b-4 border-slate-900">
+            Unlock Editor Studio
+          </button>
+        </form>
+        <div class="mt-4 pt-3 border-t border-slate-200 text-center">
+          <button type="button" onclick="showEditorLoginView('forgot1')" class="text-xs font-bold text-brand-royalblue hover:underline">
+            <i class="fa-solid fa-key mr-1"></i> Forgot Password?
+          </button>
+        </div>
+      </div>
+
+      <!-- VIEW 2: FORGOT PASSWORD — STEP 1 (VERIFY REGISTERED ADMIN MOBILE) -->
+      <div id="editor-forgot-step1" class="hidden space-y-4">
+        <p class="text-xs text-slate-600 leading-relaxed">
+          To recover Editor access, verify the <strong>Registered Admin Mobile Number</strong>. Unauthorized numbers are strictly blocked.
+        </p>
+        <div id="forgot-error-banner" class="hidden p-3 rounded-xl bg-red-50 border border-red-200 text-xs font-bold text-brand-red"></div>
+        <form onsubmit="handleVerifyAdminPhone(event)" class="space-y-3.5">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Registered Admin Mobile Number *</label>
+            <input type="tel" id="forgot-admin-phone" required value="" placeholder="Enter Registered Admin Mobile Number" autocomplete="off"
+              class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:border-brand-blue" />
+          </div>
+          <button type="submit" class="w-full btn-3d bg-brand-blue text-white font-extrabold py-3 rounded-xl text-sm border-b-4 border-slate-900">
+            Verify Admin Mobile
+          </button>
+        </form>
+        <div class="text-center">
+          <button type="button" onclick="showEditorLoginView('login')" class="text-xs font-bold text-slate-500 hover:text-brand-blue">
+            <i class="fa-solid fa-arrow-left mr-1"></i> Back to Editor Login
+          </button>
+        </div>
+      </div>
+
+      <!-- VIEW 3: FORGOT PASSWORD — STEP 2 (ADMIN MOBILE VERIFIED -> RESET PASSWORD) -->
+      <div id="editor-forgot-step2" class="hidden space-y-4">
+        <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-bold text-emerald-800 flex items-center gap-2">
+          <i class="fa-solid fa-circle-check text-emerald-600 text-base"></i>
+          <span>Admin Mobile Verified! Set your new Editor Password below.</span>
+        </div>
+        <a id="admin-wa-reset-link" href="https://wa.me/919966268100?text=Security%20Alert%3A%20Editor%20password%20recovery%20initiated%20on%20Sai%20Vikash%20Sivasagar%20website." target="_blank" rel="noopener"
+           class="w-full btn-3d bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl text-xs border-b-4 border-emerald-800 flex items-center justify-center gap-1.5">
+          <i class="fa-brands fa-whatsapp text-sm"></i> Send Reset Alert to Admin WhatsApp
+        </a>
+        <form onsubmit="handleResetEditorPassword(event)" class="space-y-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">New Editor Password (min 6 chars) *</label>
+            <input type="password" id="reset-new-pwd" required minlength="6" value="" placeholder="" autocomplete="off"
+              class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:border-brand-blue" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Confirm New Password *</label>
+            <input type="password" id="reset-confirm-pwd" required minlength="6" value="" placeholder="" autocomplete="off"
+              class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:border-brand-blue" />
+          </div>
+          <button type="submit" class="w-full btn-3d bg-brand-gold text-slate-950 font-extrabold py-3 rounded-xl text-sm border-b-4 border-amber-700">
+            Save New Editor Password
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- EDITOR SECURITY & CHANGE PASSWORD MODAL (UNLOCKED EDITOR STUDIO ONLY) -->
+  <div id="editor-security-modal" class="hidden fixed inset-0 z-[95] bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-md overflow-hidden border border-slate-200">
+      <div class="bg-rose-800 text-white px-6 py-4 flex items-center justify-between">
+        <div>
+          <h3 class="font-black text-base"><i class="fa-solid fa-shield-halved text-brand-gold mr-2"></i>Editor Security &amp; Password</h3>
+          <p class="text-[11px] text-rose-200">Change Editor password &amp; manage Admin Recovery Mobile.</p>
+        </div>
+        <button onclick="closeSecurityModal()" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-black/30"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="p-6 space-y-6 text-xs">
+        <form onsubmit="handleChangeEditorPasswordSecure(event)" class="space-y-3">
+          <h4 class="font-black text-brand-blue uppercase text-xs">1. Change Editor Password</h4>
+          <div>
+            <label class="block font-bold text-slate-600 mb-1">Current Password *</label>
+            <input type="password" id="sec-current-pwd" required value="" autocomplete="off" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:border-brand-blue" />
+          </div>
+          <div>
+            <label class="block font-bold text-slate-600 mb-1">New Password (min 6 chars) *</label>
+            <input type="password" id="sec-new-pwd" required minlength="6" value="" autocomplete="off" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:border-brand-blue" />
+          </div>
+          <div>
+            <label class="block font-bold text-slate-600 mb-1">Confirm New Password *</label>
+            <input type="password" id="sec-confirm-pwd" required minlength="6" value="" autocomplete="off" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:border-brand-blue" />
+          </div>
+          <button type="submit" class="w-full btn-3d bg-brand-blue text-white font-extrabold py-2.5 rounded-xl border-b-4 border-slate-950">
+            Update Editor Password
+          </button>
+        </form>
+
+        <form onsubmit="handleUpdateRecoveryPhone(event)" class="pt-4 border-t border-slate-200 space-y-2.5">
+          <h4 class="font-black text-emerald-800 uppercase text-xs">2. Registered Admin Recovery Mobile</h4>
+          <p class="text-[11px] text-slate-500">Password recovery via "Forgot Password?" is strictly restricted to this mobile number.</p>
+          <div class="flex gap-2">
+            <input type="tel" id="sec-recovery-phone" required class="flex-1 px-3.5 py-2 rounded-xl border border-slate-300 font-bold text-brand-blue outline-none" />
+            <button type="submit" class="btn-3d bg-emerald-600 text-white font-extrabold px-4 py-2 rounded-xl border-b-4 border-emerald-800">Save</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- EDITOR ERP & DATA HUB MODAL -->
+  <div id="erp-hub-modal" class="hidden fixed inset-0 z-[90] bg-slate-950/80 flex items-center justify-center p-2 sm:p-5 overflow-y-auto">
+    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-5xl max-h-[92vh] overflow-y-auto border border-slate-200">
+      <div class="bg-slate-900 text-white px-6 py-4 flex items-center justify-between sticky top-0 z-10">
+        <h3 class="font-black text-base"><i class="fa-solid fa-database text-brand-gold mr-2"></i>Editor ERP &amp; Content Hub</h3>
+        <button onclick="closeErpHub()" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-brand-red"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <!-- Hub Tabs -->
+      <div class="flex flex-wrap gap-2 px-6 pt-4 pb-3 border-b bg-slate-50">
+        <button onclick="switchErpTab('students')" id="erp-tab-students" class="erp-tab-btn px-3.5 py-2 rounded-xl text-xs font-extrabold bg-brand-blue text-white">1. Students &amp; Photos</button>
+        <button onclick="switchErpTab('marks')" id="erp-tab-marks" class="erp-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-200 text-slate-700">2. 8-Section Marks Uploader</button>
+        <button onclick="switchErpTab('teachers')" id="erp-tab-teachers" class="erp-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-200 text-slate-700">3. Teacher Directory</button>
+        <button onclick="switchErpTab('media')" id="erp-tab-media" class="erp-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-200 text-slate-700">4. Logo, Photos, Gallery &amp; Docs</button>
+      </div>
+
+      <div class="p-6">
+        <!-- TAB 1: STUDENTS & PHOTOS -->
+        <div id="erp-panel-students" class="space-y-5">
+          <div class="grid lg:grid-cols-12 gap-5">
+            <form onsubmit="handleSaveStudent(event)" class="lg:col-span-5 bg-slate-50 p-4 rounded-2xl border border-slate-200 space-y-2.5 text-xs">
+              <h4 class="font-black text-brand-blue uppercase">Add / Update Student (with Photo &amp; DOB)</h4>
+              <div class="grid grid-cols-2 gap-2">
+                <input type="text" id="sm-roll" required placeholder="Roll No (e.g., SV-XIJEE-04)" class="px-3 py-2 rounded-xl border border-slate-300" />
+                <input type="text" id="sm-name" required placeholder="Student Full Name" class="px-3 py-2 rounded-xl border border-slate-300" />
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <select id="sm-section" required class="px-3 py-2 rounded-xl border border-slate-300 bg-white font-bold">
+                  <option value="XI JEE">XI JEE</option><option value="XI NEET">XI NEET</option><option value="XI SC">XI SC</option>
+                  <option value="XII JEE">XII JEE</option><option value="XII NEET">XII NEET</option><option value="XII SC">XII SC</option>
+                  <option value="XI Arts">XI Arts</option><option value="XII Arts">XII Arts</option>
+                </select>
+                <input type="tel" id="sm-mobile" required placeholder="Parent Mobile (10-digit)" class="px-3 py-2 rounded-xl border border-slate-300" />
+              </div>
+              <div class="grid grid-cols-2 gap-2 items-center">
+                <div><label class="text-[10px] font-bold text-slate-500">DOB (for Birthday Wishes)</label><input type="date" id="sm-dob" required class="w-full px-2.5 py-1.5 rounded-xl border border-slate-300" /></div>
+                <div><label class="text-[10px] font-bold text-slate-500">Student Photo</label><input type="file" id="sm-photo" accept="image/*" class="w-full text-[10px]" /></div>
+              </div>
+              <button type="submit" class="w-full btn-3d bg-brand-blue text-white font-extrabold py-2.5 rounded-xl border-b-4 border-slate-900">Save Student to Live Cloud</button>
+            </form>
+
+            <div class="lg:col-span-7 space-y-3">
+              <div class="flex flex-wrap justify-between items-center gap-2 bg-purple-50 p-3 rounded-xl border border-purple-200 text-xs">
+                <span class="font-bold text-purple-900">Bulk Import Students CSV</span>
+                <div class="flex gap-2">
+                  <button onclick="downloadStudentsTemplate()" class="px-3 py-1.5 rounded-lg bg-white border border-purple-300 font-bold text-purple-900">Template</button>
+                  <label class="cursor-pointer px-3 py-1.5 rounded-lg bg-purple-700 text-white font-bold">Upload CSV<input type="file" accept=".csv" onchange="handleBulkStudentsCSV(event)" class="hidden" /></label>
+                </div>
+              </div>
+              <div class="border rounded-2xl overflow-hidden max-h-72 overflow-y-auto">
+                <table class="w-full text-left text-xs">
+                  <thead class="bg-slate-100 sticky top-0"><tr><th class="p-2">Photo</th><th class="p-2">Roll / Name</th><th class="p-2">Section</th><th class="p-2">Parent Phone</th><th class="p-2">DOB</th><th class="p-2 text-right">Del</th></tr></thead>
+                  <tbody id="erp-students-tbody" class="divide-y"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 2: 8-SECTION MARKS UPLOADER -->
+        <div id="erp-panel-marks" class="hidden space-y-5">
+          <div class="bg-indigo-50 p-4 rounded-2xl border border-indigo-200 flex flex-wrap items-center justify-between gap-3 text-xs">
+            <div class="flex items-center gap-3 flex-wrap">
+              <label class="font-black text-indigo-900 uppercase">Select Section (8 Sections):</label>
+              <select id="marks-section-select" onchange="populateMarksStudentDropdown()" class="px-3 py-2 rounded-xl border border-indigo-300 bg-white font-extrabold text-brand-blue">
+                <option value="XI JEE">XI JEE</option><option value="XI NEET">XI NEET</option><option value="XI SC">XI SC</option>
+                <option value="XII JEE">XII JEE</option><option value="XII NEET">XII NEET</option><option value="XII SC">XII SC</option>
+                <option value="XI Arts">XI Arts</option><option value="XII Arts">XII Arts</option>
+              </select>
+            </div>
+            <div class="flex gap-2">
+              <button onclick="downloadSectionMarksTemplate()" class="btn-3d bg-white text-indigo-900 font-bold px-3.5 py-2 rounded-xl border border-indigo-300 border-b-4">Download Section CSV Template</button>
+              <label class="cursor-pointer btn-3d bg-indigo-700 text-white font-extrabold px-3.5 py-2 rounded-xl border-b-4 border-indigo-950">
+                Upload Section Marksheet CSV <input type="file" accept=".csv" onchange="handleSectionMarksCSV(event)" class="hidden" />
+              </label>
+            </div>
+          </div>
+
+          <form onsubmit="handleManualMarkEntry(event)" class="bg-slate-50 p-5 rounded-2xl border border-slate-200 grid sm:grid-cols-4 gap-3 text-xs">
+            <h4 class="sm:col-span-4 font-black text-brand-blue uppercase">Or Enter Weekly Test Marks Manually for Selected Section</h4>
+            <select id="wm-student-select" required class="sm:col-span-2 px-3 py-2 rounded-xl border border-slate-300 bg-white font-bold"></select>
+            <input type="text" id="wm-test" required placeholder="Exam Name (e.g., Week 5 Test)" class="px-3 py-2 rounded-xl border border-slate-300" />
+            <input type="date" id="wm-date" required class="px-3 py-2 rounded-xl border border-slate-300" />
+            <input type="number" id="wm-s1" required placeholder="Sub 1 (Phy/Pol)" class="px-3 py-2 rounded-xl border border-slate-300" />
+            <input type="number" id="wm-s2" required placeholder="Sub 2 (Chem/Hist)" class="px-3 py-2 rounded-xl border border-slate-300" />
+            <input type="number" id="wm-s3" required placeholder="Sub 3 (Math/Bio/Eco)" class="px-3 py-2 rounded-xl border border-slate-300" />
+            <input type="number" id="wm-max" required value="300" placeholder="Max Marks" class="px-3 py-2 rounded-xl border border-slate-300" />
+            <input type="number" id="wm-rank" required placeholder="Rank" class="px-3 py-2 rounded-xl border border-slate-300" />
+            <input type="text" id="wm-remarks" placeholder="Teacher Remarks" class="sm:col-span-2 px-3 py-2 rounded-xl border border-slate-300" />
+            <button type="submit" class="btn-3d bg-emerald-600 text-white font-extrabold py-2 rounded-xl border-b-4 border-emerald-800">Publish Marks &amp; Trigger AI</button>
+          </form>
+        </div>
+
+        <!-- TAB 3: TEACHER DIRECTORY -->
+        <div id="erp-panel-teachers" class="hidden grid md:grid-cols-12 gap-5">
+          <form onsubmit="handleSaveTeacher(event)" class="md:col-span-5 bg-slate-50 p-4 rounded-2xl border border-slate-200 space-y-3 text-xs">
+            <h4 class="font-black text-brand-blue uppercase">Add Teacher (Enables Teacher Portal Login)</h4>
+            <input type="text" id="tm-name" required placeholder="Teacher Full Name" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+            <input type="tel" id="tm-phone" required placeholder="Registered Phone Number" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+            <input type="text" id="tm-subject" required placeholder="Subject (e.g., Mathematics)" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+            <select id="tm-section" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-bold">
+              <option value="ALL">All Sections</option>
+              <option value="XI JEE">XI JEE</option><option value="XI NEET">XI NEET</option><option value="XI SC">XI SC</option>
+              <option value="XII JEE">XII JEE</option><option value="XII NEET">XII NEET</option><option value="XII SC">XII SC</option>
+              <option value="XI Arts">XI Arts</option><option value="XII Arts">XII Arts</option>
+            </select>
+            <button type="submit" class="w-full btn-3d bg-teal-700 text-white font-extrabold py-2.5 rounded-xl border-b-4 border-teal-950">Add Teacher</button>
+          </form>
+          <div class="md:col-span-7 border rounded-2xl overflow-hidden">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-slate-100"><tr><th class="p-2.5">Teacher Name</th><th class="p-2.5">Phone</th><th class="p-2.5">Subject</th><th class="p-2.5">Section</th><th class="p-2.5 text-right">Action</th></tr></thead>
+              <tbody id="erp-teachers-tbody" class="divide-y"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- TAB 4: LOGO, PHOTOS, GALLERY & DOCS -->
+        <div id="erp-panel-media" class="hidden space-y-6 text-xs">
+          <!-- Logo Height -->
+          <div class="bg-blue-50 p-4 rounded-2xl border border-blue-200 flex flex-wrap items-center justify-between gap-3">
+            <span class="font-black text-brand-blue uppercase">Borderless Logo Height: <strong id="logo-size-val">52px</strong></span>
+            <input type="range" id="logo-size-slider" min="36" max="80" value="52" oninput="handleLogoSizeChange(this.value)" class="w-48 accent-brand-blue" />
+            <button onclick="removeInstalledLogo()" class="px-3 py-1.5 rounded-lg bg-red-100 text-brand-red font-bold">Remove Logo</button>
+          </div>
+
+          <!-- Manage & Adjust All Website Photo Boxes -->
+          <div class="bg-amber-50/70 p-4 rounded-2xl border border-amber-200 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <div class="font-black text-brand-blue uppercase">Manage &amp; Adjust All Website Photo Boxes</div>
+                <p class="text-[11px] text-slate-600">Upload or adjust zoom, face position, and box fit for Leadership, Faculty, Hall of Fame, and UPI QR.</p>
+              </div>
+            </div>
+            <div id="erp-photo-slots-grid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
+          </div>
+
+          <!-- Bulk Gallery Uploader -->
+          <div class="grid md:grid-cols-2 gap-4 bg-emerald-50 p-4 rounded-2xl border border-emerald-200">
+            <div class="space-y-2">
+              <div class="font-black text-emerald-900 uppercase">Bulk Upload Event Photos (30–40+)</div>
+              <input type="text" id="gal-bulk-title" placeholder="Event Title" class="w-full px-3 py-2 rounded-lg border" />
+              <select id="gal-bulk-cat" class="w-full px-3 py-2 rounded-lg border bg-white font-bold">
+                <option>Academic &amp; Exhibitions</option><option>Sports &amp; Swimming</option><option>Cultural &amp; Celebrations</option><option>Campus Life</option>
+              </select>
+              <label class="block text-center cursor-pointer btn-3d bg-emerald-600 text-white font-extrabold py-2 rounded-xl border-b-4 border-emerald-800">
+                Select Multiple Photos <input type="file" accept="image/*" multiple onchange="handleBulkGalleryPhotos(event)" class="hidden" />
+              </label>
+            </div>
+            <form onsubmit="handleAddGalleryVideo(event)" class="space-y-2">
+              <div class="font-black text-brand-red uppercase">Add Event Video (YouTube / MP4)</div>
+              <input type="text" id="gal-vid-title" required placeholder="Video Title" class="w-full px-3 py-2 rounded-lg border" />
+              <input type="url" id="gal-vid-url" required placeholder="YouTube or MP4 URL" class="w-full px-3 py-2 rounded-lg border" />
+              <select id="gal-vid-cat" class="w-full px-3 py-2 rounded-lg border bg-white font-bold">
+                <option>Academic &amp; Exhibitions</option><option>Sports &amp; Swimming</option><option>Cultural &amp; Celebrations</option><option>Campus Life</option>
+              </select>
+              <button type="submit" class="w-full btn-3d bg-brand-red text-white font-extrabold py-2 rounded-xl border-b-4 border-red-900">Add Video</button>
+            </form>
+          </div>
+
+          <!-- Disclosure Doc & Password -->
+          <div class="grid md:grid-cols-2 gap-4">
+            <form onsubmit="addDisclosureDocument(event)" class="bg-slate-50 p-4 rounded-2xl border space-y-2">
+              <div class="font-black text-brand-blue uppercase">Add Mandatory Disclosure Link</div>
+              <input type="text" id="new-doc-title" required placeholder="Document Title" class="w-full px-3 py-2 rounded-lg border" />
+              <input type="text" id="new-doc-cat" required placeholder="Category (e.g., Academic)" class="w-full px-3 py-2 rounded-lg border" />
+              <input type="url" id="new-doc-url" required placeholder="PDF / Google Drive URL" class="w-full px-3 py-2 rounded-lg border" />
+              <button type="submit" class="w-full btn-3d bg-brand-blue text-white font-extrabold py-2 rounded-xl border-b-4 border-slate-900">Add Disclosure Document</button>
+            </form>
+            <div class="bg-slate-50 p-4 rounded-2xl border space-y-2.5 flex flex-col justify-between">
+              <div>
+                <div class="font-black text-brand-blue uppercase">Editor Security &amp; Password</div>
+                <p class="text-[11px] text-slate-600 mt-1">Change your Editor password or verify the Registered Admin Recovery Mobile.</p>
+              </div>
+              <button type="button" onclick="openSecurityModal()" class="w-full btn-3d bg-rose-700 text-white font-extrabold py-2.5 rounded-xl border-b-4 border-rose-950">
+                <i class="fa-solid fa-shield-halved mr-1"></i> Open Security &amp; Password Settings
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       APPLICATION ENGINE (FIREBASE LIVE CLOUD SYNC + CHART.JS + GEMINI AI)
+       ===================================================================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, deleteDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    /* ---------------------------------------------------------------------
+       1. INITIAL SEED DATA (TODAY'S DYNAMIC DOBs + ALL 8 SECTIONS + TEACHERS)
+       --------------------------------------------------------------------- */
+    const today = new Date();
+    const todayMD = `${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+    const mkAvatar = (name, bg) => `https://placehold.co/300x300/${bg}/ffffff?text=${encodeURIComponent(name.split(' ')[0])}`;
+
+    const VALUE_TREE_DATA = {
+      Truth: { icon: 'fa-sun', desc: 'Intellectual honesty, scientific curiosity, and transparency in action.' },
+      Respect: { icon: 'fa-handshake', desc: 'Deep reverence for parents, teachers, peers, and diverse perspectives.' },
+      Responsibility: { icon: 'fa-shield-halved', desc: 'Taking ownership of studies, daily goals, and actions with discipline.' },
+      Patriotism: { icon: 'fa-flag', desc: 'Pride in Assam and India’s heritage, using talent for nation-building.' },
+      Empathy: { icon: 'fa-heart', desc: 'Understanding and caring for others with kindness and compassion.' },
+      Gratitude: { icon: 'fa-hands-praying', desc: 'Appreciating every opportunity, mentor, and family sacrifice.' },
+      Righteousness: { icon: 'fa-scale-balanced', desc: 'Choosing what is ethical and right guided by Natural Intelligence.' }
+    };
+
+    const DEFAULT_DOCS = [
+      { id: 'doc-1', title: 'Academic Calendar 2026–27', category: 'Academic', url: '#calendar' },
+      { id: 'doc-2', title: 'Fee Structure & Sai Super 30 Scholarship Policy', category: 'Admissions', url: '#fees' },
+      { id: 'doc-3', title: 'Campus Safety & Hygiene Compliance Certificate', category: 'Infrastructure', url: '#safety' }
+    ];
+
+    const DEFAULT_GALLERY = [
+      { id: 'gal-1', type: 'photo', title: 'Annual Science & Robotics Exhibition', category: 'Academic & Exhibitions', url: 'https://placehold.co/600x450/0f3460/f59e0b?text=SCIENCE+EXPO' },
+      { id: 'gal-2', type: 'photo', title: 'State Aquatic Swimming Championship', category: 'Sports & Swimming', url: 'https://placehold.co/600x450/c81e1e/ffffff?text=SWIMMING+CHAMPIONS' },
+      { id: 'gal-3', type: 'photo', title: 'Saraswati Puja & Cultural Celebration', category: 'Cultural & Celebrations', url: 'https://placehold.co/600x450/0f5c5c/ffffff?text=CULTURAL+FEST' },
+      { id: 'gal-4', type: 'video', title: 'Sai Vikash Campus & Achievers Highlight', category: 'Campus Life', url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ' }
+    ];
+
+    const DEFAULT_STUDENTS = [
+      // XII JEE (3 students — 1 with today's DOB)
+      { roll: 'SV-XIIJEE-01', name: 'Aarav Baruah', section: 'XII JEE', mobile: '9864011111', dob: `2009-${todayMD}`, photo: mkAvatar('Aarav Baruah', '0f3460'), aiNeedsUpdate: true, aiReport: null, completedAssignments: [],
+        marks: [
+          { testName: 'Week 1 CBT', date: '2026-11-10', s1: 76, s2: 81, s3: 84, max: 300, rank: 3, remarks: 'Strong Calculus.' },
+          { testName: 'Week 2 Full Mock', date: '2026-11-24', s1: 88, s2: 86, s3: 92, max: 300, rank: 1, remarks: 'Topper! Excellent Physics accuracy.' }
+        ]
+      },
+      { roll: 'SV-XIIJEE-02', name: 'Rohan Das', section: 'XII JEE', mobile: '9864011112', dob: '2009-05-14', photo: mkAvatar('Rohan Das', '1d4ed8'), aiNeedsUpdate: true, aiReport: null, completedAssignments: [],
+        marks: [{ testName: 'Week 2 Full Mock', date: '2026-11-24', s1: 82, s2: 84, s3: 85, max: 300, rank: 2, remarks: 'Consistent growth.' }]
+      },
+      { roll: 'SV-XIIJEE-03', name: 'Priya Sarmah', section: 'XII JEE', mobile: '9864011113', dob: '2009-08-21', photo: mkAvatar('Priya Sarmah', '0f5c5c'), aiNeedsUpdate: true, aiReport: null, completedAssignments: [],
+        marks: [{ testName: 'Week 2 Full Mock', date: '2026-11-24', s1: 78, s2: 80, s3: 82, max: 300, rank: 3, remarks: 'Good Organic Chemistry.' }]
+      },
+      // XII NEET (3 students — 1 with today's DOB)
+      { roll: 'SV-XIINEET-01', name: 'Ananya Gogoi', section: 'XII NEET', mobile: '9864022222', dob: `2009-${todayMD}`, photo: mkAvatar('Ananya Gogoi', 'c81e1e'), aiNeedsUpdate: true, aiReport: null, completedAssignments: [],
+        marks: [
+          { testName: 'Week 1 OMR', date: '2026-11-10', s1: 140, s2: 155, s3: 335, max: 720, rank: 2, remarks: 'Strong Biology.' },
+          { testName: 'Week 2 Grand Test', date: '2026-11-24', s1: 158, s2: 164, s3: 348, max: 720, rank: 1, remarks: 'AIIMS trajectory!' }
+        ]
+      },
+      { roll: 'SV-XIINEET-02', name: 'Sneha Kalita', section: 'XII NEET', mobile: '9864022223', dob: '2009-03-19', photo: mkAvatar('Sneha Kalita', '059669'), aiNeedsUpdate: true, aiReport: null, completedAssignments: [],
+        marks: [{ testName: 'Week 2 Grand Test', date: '2026-11-24', s1: 146, s2: 158, s3: 340, max: 720, rank: 2, remarks: 'Great Zoology recall.' }]
+      },
+      { roll: 'SV-XIINEET-03', name: 'Manash Bora', section: 'XII NEET', mobile: '9864022224', dob: '2009-07-04', photo: mkAvatar('Manash Bora', '4338ca'), aiNeedsUpdate: true, aiReport: null, completedAssignments: [],
+        marks: [{ testName: 'Week 2 Grand Test', date: '2026-11-24', s1: 140, s2: 150, s3: 330, max: 720, rank: 3, remarks: 'Revise Optics.' }]
+      },
+      // XI JEE (3 students)
+      { roll: 'SV-XIJEE-01', name: 'Devansh Phukon', section: 'XI JEE', mobile: '9864033331', dob: '2010-04-12', photo: mkAvatar('Devansh Phukon', '0f3460'), aiNeedsUpdate: true, aiReport: null, completedAssignments: [],
+        marks: [{ testName: 'Week 2 CBT', date: '2026-11-24', s1: 84, s2: 82, s3: 90, max: 300, rank: 1, remarks: 'Brilliant Mechanics.' }]
+      },
+      { roll: 'SV-XIJEE-02', name: 'Riya Agarwal', section: 'XI JEE', mobile: '9864033332', dob: '2010-06-18', photo: mkAvatar('Riya Agarwal', '1d4ed8'), aiNeedsUpdate: true, aiReport: null, completedAssignments: [],
+        marks: [{ testName: 'Week 2 CBT', date: '2026-11-24', s1: 80, s2: 78, s3: 84, max: 300, rank: 2, remarks: 'Strong Algebra.' }]
+      },
+      { roll: 'SV-XIJEE-03', name: 'Arjun Hazarika', section: 'XI JEE', mobile: '9864033333', dob: '2010-09-25', photo: mkAvatar('Arjun Hazarika', '0f5c5c'), aiNeedsUpdate: true, aiReport: null, completedAssignments: [],
+        marks: [{ testName: 'Week 2 CBT', date: '2026-11-24', s1: 75, s2: 76, s3: 80, max: 300, rank: 3, remarks: 'Steady improvement.' }]
+      },
+      // XI NEET (3 students)
+      { roll: 'SV-XINEET-01', name: 'Tanvi Saikia', section: 'XI NEET', mobile: '9864044441', dob: '2010-02-11', photo: mkAvatar('Tanvi Saikia', 'c81e1e'), aiNeedsUpdate: true, aiReport: null, completedAssignments: [],
+        marks: [{ testName: 'Week 2 OMR', date: '2026-11-24', s1: 150, s2: 160, s3: 345, max: 720, rank: 1, remarks: 'Topper in XI NEET!' }]
+      },
+      { roll: 'SV-XINEET-02', name: 'Karan Lahon', section: 'XI NEET', mobile: '9864044442', dob: '2010-10-08', photo: mkAvatar('Karan Lahon', '059669'), aiNeedsUpdate: true, aiReport: null, completedAssignments: [],
+        marks: [{ testName: 'Week 2 OMR', date: '2026-11-24', s1: 142, s2: 150, s3: 332, max: 720, rank: 2, remarks: 'Good Botany diagrams.' }]
+      },
+      { roll: 'SV-XINEET-03', name: 'Neha Dutta', section: 'XI NEET', mobile: '9864044443', dob: '2010-11-30', photo: mkAvatar('Neha Dutta', '4338ca'), aiNeedsUpdate: true, aiReport: null, completedAssignments: [],
+        marks: [{ testName: 'Week 2 OMR', date: '2026-11-24', s1: 135, s2: 148, s3: 325, max: 720, rank: 3, remarks: 'Focus on Mole Concept.' }]
+      },
+      // Other 4 Sections (XI SC, XII SC, XI Arts, XII Arts)
+      { roll: 'SV-XISC-01', name: 'Bikash Chetia', section: 'XI SC', mobile: '9864055551', dob: '2010-05-05', photo: mkAvatar('Bikash Chetia', '0f3460'), aiNeedsUpdate: true, aiReport: null, completedAssignments: [],
+        marks: [{ testName: 'Unit Test 2', date: '2026-11-24', s1: 82, s2: 79, s3: 85, max: 300, rank: 1, remarks: 'Well done.' }]
+      },
+      { roll: 'SV-XIISC-01', name: 'Juhi Borgohain', section: 'XII SC', mobile: '9864066661', dob: '2009-04-20', photo: mkAvatar('Juhi Borgohain', '0f5c5c'), aiNeedsUpdate: true, aiReport: null, completedAssignments: [],
+        marks: [{ testName: 'Pre-Board 1', date: '2026-11-24', s1: 88, s2: 85, s3: 90, max: 300, rank: 1, remarks: 'Board topper pace.' }]
+      },
+      { roll: 'SV-XIARTS-01', name: 'Pritam Moran', section: 'XI Arts', mobile: '9864077771', dob: '2010-07-15', photo: mkAvatar('Pritam Moran', 'b45309'), aiNeedsUpdate: true, aiReport: null, completedAssignments: [],
+        marks: [{ testName: 'Unit Test 2', date: '2026-11-24', s1: 86, s2: 84, s3: 88, max: 300, rank: 1, remarks: 'Excellent History essays.' }]
+      },
+      { roll: 'SV-XIIARTS-01', name: 'Ritika Sonowal', section: 'XII Arts', mobile: '9864088881', dob: '2009-12-03', photo: mkAvatar('Ritika Sonowal', 'be123c'), aiNeedsUpdate: true, aiReport: null, completedAssignments: [],
+        marks: [{ testName: 'Pre-Board 1', date: '2026-11-24', s1: 92, s2: 90, s3: 94, max: 300, rank: 1, remarks: 'Outstanding Political Science.' }]
+      }
+    ];
+
+    const DEFAULT_TEACHERS = [
+      { id: 't-1', name: 'Mr. T. Sreenivas Rao', phone: '9864099001', subject: 'Chemistry', section: 'XII JEE' },
+      { id: 't-2', name: 'Mr. Jainendra Saha', phone: '9864099002', subject: 'Physics', section: 'XI JEE' },
+      { id: 't-3', name: 'Mr. Rousan Kumar Yadav', phone: '9864099003', subject: 'Mathematics', section: 'XII JEE' },
+      { id: 't-4', name: 'Mr. Gopal Rao', phone: '9864099004', subject: 'Zoology', section: 'XII NEET' },
+      { id: 't-5', name: 'Ms. Pallavi Sarmah', phone: '9864099005', subject: 'Botany', section: 'XI NEET' }
+    ];
+
+    const DEFAULT_ASSIGNMENTS = [
+      { id: 'a-1', section: 'XII JEE', subject: 'Mathematics', title: 'Definite Integration DPP #12', dueDate: '2027-01-10', teacherName: 'Mr. Rousan Kumar Yadav', desc: 'Solve Q1 to Q25 from Module 4 and submit worked notebook.' },
+      { id: 'a-2', section: 'XII NEET', subject: 'Zoology', title: 'Human Reproduction NCERT Drill', dueDate: '2027-01-12', teacherName: 'Mr. Gopal Rao', desc: 'Complete 50 assertion-reason MCQs from NCERT Chapter 3.' },
+      { id: 'a-3', section: 'XI JEE', subject: 'Physics', title: 'Rotational Motion Numericals', dueDate: '2027-01-11', teacherName: 'Mr. Jainendra Saha', desc: 'Practice Moment of Inertia & Torque problems (Set B).' }
+    ];
+
+    const SITE_PHOTO_SLOTS = [
+      { id: 'photo-md', label: 'MD Sir — Dr. P.S. Reddy', aspect: 'aspect-[3/4]' },
+      { id: 'photo-centerhead', label: 'Center Head — Dr. Ashis Kumar Panda', aspect: 'aspect-[3/4]' },
+      { id: 'photo-fac-chem', label: 'Chemistry — Mr. T. Sreenivas Rao', aspect: 'aspect-square' },
+      { id: 'photo-fac-phy', label: 'Physics — Mr. Jainendra Saha', aspect: 'aspect-square' },
+      { id: 'photo-fac-math', label: 'Mathematics — Mr. Rousan Kumar Yadav', aspect: 'aspect-square' },
+      { id: 'photo-fac-zoo', label: 'Zoology — Mr. Gopal Rao', aspect: 'aspect-square' },
+      { id: 'photo-fac-bot', label: 'Botany — Ms. Pallavi Sarmah', aspect: 'aspect-square' },
+      { id: 'photo-arindam', label: 'Spotlight — Arindam Manoj Phukon', aspect: 'aspect-[4/3]' },
+      { id: 'photo-chirag', label: 'Achiever — Chirag Agarwal', aspect: 'aspect-[4/3]' },
+      { id: 'photo-angana', label: 'Achiever — Angana Lahon', aspect: 'aspect-[4/3]' },
+      { id: 'photo-iat', label: 'Achiever — IAT (IISER) 2026', aspect: 'aspect-[4/3]' },
+      { id: 'photo-ioqm', label: 'Achiever — IOQM 2026', aspect: 'aspect-[4/3]' },
+      { id: 'photo-sports', label: 'Achiever — State Swimming Champions', aspect: 'aspect-[4/3]' },
+      { id: 'upi-qr-img', label: 'Parent Portal — UPI QR Code', aspect: 'aspect-square' }
+    ];
+
+    /* Reactive App State */
+    let siteState = {
+      texts: {},
+      logoHeight: 52,
+      photoFraming: {},
+      docs: DEFAULT_DOCS,
+      editorPassword: 'saivikash2026',
+      adminRecoveryPhone: '9966268100'
+    };
+    let siteAssets = {};
+    let galleryItems = [...DEFAULT_GALLERY];
+    let studentsList = [...DEFAULT_STUDENTS];
+    let teachersList = [...DEFAULT_TEACHERS];
+    let assignmentsList = [...DEFAULT_ASSIGNMENTS];
+
+    let db = null;
+    let currentUser = null;
+    let appId = typeof __app_id !== 'undefined' ? __app_id : 'sivasagarsaivikash';
+    let galleryTypeFilter = 'all';
+    let activeParentStudent = null;
+    let activeTeacherUser = null;
+    let activeStudentUser = null;
+    let parentTrendChart = null;
+    let parentSubjectChart = null;
+    let studentTrendChart = null;
+    let activeAdjusterKey = null;
+    let activeFraming = { x: 50, y: 20, zoom: 100, fit: 'cover' };
+
+    /* ---------------------------------------------------------------------
+       2. FIREBASE INITIALIZATION & REAL-TIME LIVE CLOUD SYNC
+       --------------------------------------------------------------------- */
+    async function initFirebase() {
+      renderAllDynamicViews();
+
+      if (typeof __firebase_config === 'undefined') {
+        updateSyncBadge('Local Preview Mode', 'amber');
+        return;
+      }
+
+      try {
+        const app = initializeApp(JSON.parse(__firebase_config));
+        const auth = getAuth(app);
+        db = getFirestore(app);
+
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          currentUser = (await signInWithCustomToken(auth, __initial_auth_token)).user;
+        } else {
+          currentUser = (await signInAnonymously(auth)).user;
+        }
+        if (!currentUser) return;
+        updateSyncBadge('Live Cloud Connected', 'emerald');
+
+        // 1. Site Content
+        onSnapshot(doc(db, 'artifacts', appId, 'public', 'data', 'siteContent', 'main'), (snap) => {
+          if (snap.exists()) {
+            const d = snap.data();
+            siteState = {
+              ...siteState,
+              ...d,
+              texts: d.texts || {},
+              photoFraming: d.photoFraming || {},
+              docs: (d.docs && d.docs.length) ? d.docs : DEFAULT_DOCS,
+              adminRecoveryPhone: d.adminRecoveryPhone || '9966268100'
+            };
+            renderAllDynamicViews();
+          }
+        }, err => console.error('Main sync error:', err));
+
+        // 2. Site Assets (Logo, Achiever & Faculty Photos)
+        onSnapshot(collection(db, 'artifacts', appId, 'public', 'data', 'siteAssets'), (snap) => {
+          snap.forEach(s => { if (s.data()?.dataUrl !== undefined) siteAssets[s.id] = s.data().dataUrl; });
+          applyAssetsToDOM();
+        }, err => console.error('Assets sync error:', err));
+
+        // 3. Gallery Items
+        onSnapshot(collection(db, 'artifacts', appId, 'public', 'data', 'galleryItems'), (snap) => {
+          if (!snap.empty) {
+            const items = [];
+            snap.forEach(s => items.push({ id: s.id, ...s.data() }));
+            items.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+            galleryItems = items;
+            renderGalleryGrid();
+          }
+        }, err => console.error('Gallery sync error:', err));
+
+        // 4. Students & Marks
+        onSnapshot(collection(db, 'artifacts', appId, 'public', 'data', 'students'), (snap) => {
+          if (!snap.empty) {
+            const list = [];
+            snap.forEach(s => list.push({ roll: s.id, ...s.data() }));
+            list.sort((a, b) => a.roll.localeCompare(b.roll));
+            studentsList = list;
+            renderAllDynamicViews();
+          }
+        }, err => console.error('Students sync error:', err));
+
+        // 5. Teachers
+        onSnapshot(collection(db, 'artifacts', appId, 'public', 'data', 'teachers'), (snap) => {
+          if (!snap.empty) {
+            const list = [];
+            snap.forEach(s => list.push({ id: s.id, ...s.data() }));
+            teachersList = list;
+            renderErpTeachersTable();
+          }
+        }, err => console.error('Teachers sync error:', err));
+
+        // 6. Assignments
+        onSnapshot(collection(db, 'artifacts', appId, 'public', 'data', 'assignments'), (snap) => {
+          if (!snap.empty) {
+            const list = [];
+            snap.forEach(s => list.push({ id: s.id, ...s.data() }));
+            list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+            assignmentsList = list;
+            if (activeTeacherUser) renderTeacherDashboard();
+            if (activeStudentUser) renderStudentDashboard();
+          }
+        }, err => console.error('Assignments sync error:', err));
+      } catch (err) {
+        console.error('Firebase init error:', err);
+        updateSyncBadge('Offline Mode', 'amber');
+      }
+    }
+
+    function updateSyncBadge(text, color = 'emerald') {
+      const el = document.getElementById('sync-status-badge');
+      if (!el) return;
+      const cls = color === 'emerald'
+        ? 'bg-emerald-600/20 border-emerald-500/40 text-emerald-300'
+        : 'bg-amber-500/20 border-amber-400/50 text-amber-300';
+      el.className = `inline-flex items-center gap-1.5 border px-3 py-1 rounded-full font-bold ${cls}`;
+      el.innerHTML = `<i class="fa-solid ${color === 'emerald' ? 'fa-cloud-check' : 'fa-spinner fa-spin'}"></i> ${text}`;
+    }
+
+    window.publishToLiveCloud = async () => {
+      document.querySelectorAll('[data-edit-key]').forEach(el => {
+        siteState.texts[el.getAttribute('data-edit-key')] = el.textContent;
+      });
+      if (!db || !currentUser) {
+        showToast('Saved locally. Connect Firebase for live public cloud sync.', 'info');
+        return;
+      }
+      updateSyncBadge('Publishing Live...', 'amber');
+      try {
+        await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'siteContent', 'main'), { ...siteState, updatedAt: Date.now() }, { merge: true });
+        updateSyncBadge('Published & Live', 'emerald');
+        showToast('All edits published live to www.sivasagarsaivikash.com!', 'success');
+      } catch (err) {
+        console.error(err);
+        showToast('Publish failed. Please retry.', 'error');
+      }
+    };
+
+    window.openEditorLoginModal = () => {
+      document.getElementById('editor-login-modal').classList.remove('hidden');
+      showEditorLoginView('login');
+    };
+    window.closeEditorLoginModal = () => {
+      document.getElementById('editor-login-modal').classList.add('hidden');
+      showEditorLoginView('login');
+    };
+
+    function normalizePhone10(raw) {
+      const digits = String(raw || '').replace(/\D/g, '');
+      return digits.length >= 10 ? digits.slice(-10) : digits;
+    }
+
+    window.showEditorLoginView = (view) => {
+      const title = document.getElementById('editor-modal-title');
+      document.getElementById('editor-login-view').classList.toggle('hidden', view !== 'login');
+      document.getElementById('editor-forgot-step1').classList.toggle('hidden', view !== 'forgot1');
+      document.getElementById('editor-forgot-step2').classList.toggle('hidden', view !== 'forgot2');
+      document.getElementById('forgot-error-banner').classList.add('hidden');
+
+      // Always keep all sensitive inputs blank
+      ['editor-password-input', 'forgot-admin-phone', 'reset-new-pwd', 'reset-confirm-pwd'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = '';
+      });
+
+      if (view === 'login') {
+        title.innerHTML = '<i class="fa-solid fa-lock text-brand-gold mr-2"></i>Editor Login';
+      } else {
+        title.innerHTML = '<i class="fa-solid fa-key text-brand-gold mr-2"></i>Recover Editor Password';
+      }
+    };
+
+    window.handleVerifyAdminPhone = (e) => {
+      e.preventDefault();
+      const entered = normalizePhone10(document.getElementById('forgot-admin-phone').value);
+      const registered = normalizePhone10(siteState.adminRecoveryPhone || '9966268100');
+      const errBanner = document.getElementById('forgot-error-banner');
+
+      if (!entered || entered !== registered) {
+        const msg = 'Access Denied: This phone number is not registered as the Admin Recovery number.';
+        errBanner.textContent = msg;
+        errBanner.classList.remove('hidden');
+        showToast(msg, 'error');
+        return;
+      }
+
+      errBanner.classList.add('hidden');
+      const waLink = document.getElementById('admin-wa-reset-link');
+      if (waLink) {
+        waLink.href = `https://wa.me/91${registered}?text=${encodeURIComponent('Security Alert: Editor password recovery verified on Sai Vikash Sivasagar website.')}`;
+      }
+      showEditorLoginView('forgot2');
+      showToast('Admin Mobile Verified! You may now set a new password.', 'success');
+    };
+
+    window.handleResetEditorPassword = async (e) => {
+      e.preventDefault();
+      const newPwd = document.getElementById('reset-new-pwd').value.trim();
+      const confirmPwd = document.getElementById('reset-confirm-pwd').value.trim();
+      if (newPwd.length < 6) return showToast('New password must be at least 6 characters.', 'error');
+      if (newPwd !== confirmPwd) return showToast('New Password and Confirm Password do not match.', 'error');
+
+      siteState.editorPassword = newPwd;
+      await publishToLiveCloud();
+      showEditorLoginView('login');
+      showToast('Editor password reset successfully! Please log in with your new password.', 'success');
+    };
+
+    window.openSecurityModal = () => {
+      ['sec-current-pwd', 'sec-new-pwd', 'sec-confirm-pwd'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = '';
+      });
+      document.getElementById('sec-recovery-phone').value = siteState.adminRecoveryPhone || '9966268100';
+      document.getElementById('editor-security-modal').classList.remove('hidden');
+    };
+    window.closeSecurityModal = () => document.getElementById('editor-security-modal').classList.add('hidden');
+
+    window.handleChangeEditorPasswordSecure = async (e) => {
+      e.preventDefault();
+      const curr = document.getElementById('sec-current-pwd').value;
+      const next = document.getElementById('sec-new-pwd').value.trim();
+      const conf = document.getElementById('sec-confirm-pwd').value.trim();
+
+      if (curr !== (siteState.editorPassword || 'saivikash2026')) {
+        return showToast('Current password is incorrect.', 'error');
+      }
+      if (next.length < 6) return showToast('New password must be at least 6 characters.', 'error');
+      if (next !== conf) return showToast('New Password and Confirm Password do not match.', 'error');
+
+      siteState.editorPassword = next;
+      await publishToLiveCloud();
+      e.target.reset();
+      closeSecurityModal();
+      showToast('Editor password updated & synced to Live Cloud!', 'success');
+    };
+
+    window.handleUpdateRecoveryPhone = async (e) => {
+      e.preventDefault();
+      const clean = normalizePhone10(document.getElementById('sec-recovery-phone').value);
+      if (clean.length !== 10) return showToast('Please enter a valid 10-digit mobile number.', 'error');
+      siteState.adminRecoveryPhone = clean;
+      await publishToLiveCloud();
+      showToast('Registered Admin Recovery Mobile updated!', 'success');
+    };
+
+    window.handleEditorLogin = (e) => {
+      e.preventDefault();
+      if (document.getElementById('editor-password-input').value === (siteState.editorPassword || 'saivikash2026')) {
+        document.body.classList.add('editor-active');
+        document.getElementById('editor-toolbar').classList.remove('hidden');
+        document.getElementById('editor-floating-bar').classList.remove('hidden');
+        document.querySelectorAll('[data-edit-key]').forEach(el => el.setAttribute('contenteditable', 'true'));
+        closeEditorLoginModal(); showToast('Editor Studio unlocked!', 'success');
+      } else showToast('Incorrect password.', 'error');
+    };
+    window.exitEditorMode = () => {
+      document.body.classList.remove('editor-active');
+      document.getElementById('editor-toolbar').classList.add('hidden');
+      document.getElementById('editor-floating-bar').classList.add('hidden');
+      document.querySelectorAll('[data-edit-key]').forEach(el => el.removeAttribute('contenteditable'));
+      closeErpHub();
+      closeSecurityModal();
+    };
+
+    async function saveAsset(key, dataUrl) {
+      siteAssets[key] = dataUrl; applyAssetsToDOM();
+      if (db && currentUser) await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'siteAssets', key), { dataUrl, updatedAt: Date.now() });
+    }
+
+    async function saveStudentDoc(stu) {
+      const idx = studentsList.findIndex(s => s.roll === stu.roll);
+      if (idx >= 0) studentsList[idx] = stu; else studentsList.push(stu);
+      if (db && currentUser) await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'students', stu.roll), stu);
+      renderAllDynamicViews();
+    }
+
+    /* ---------------------------------------------------------------------
+       3. DYNAMIC RENDERERS (BIRTHDAYS, TOPPER OF THE WEEK, GALLERY, DOCS)
+       --------------------------------------------------------------------- */
+    function renderAllDynamicViews() {
+      applySiteStateToDOM();
+      renderBirthdayBanner();
+      renderToppersOfTheWeek();
+      renderGalleryGrid();
+      renderDisclosureTable();
+      renderErpStudentsTable();
+      renderErpTeachersTable();
+      populateMarksStudentDropdown();
+      if (activeParentStudent) {
+        const u = studentsList.find(s => s.roll === activeParentStudent.roll);
+        if (u) { activeParentStudent = u; renderParentDashboard(); }
+      }
+      if (activeStudentUser) {
+        const u = studentsList.find(s => s.roll === activeStudentUser.roll);
+        if (u) { activeStudentUser = u; renderStudentDashboard(); }
+      }
+    }
+
+    function renderBirthdayBanner() {
+      const grid = document.getElementById('birthday-cards-grid');
+      const pill = document.getElementById('birthday-date-pill');
+      const heading = document.getElementById('birthday-heading');
+      if (!grid) return;
+
+      const now = new Date();
+      const mmdd = `${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+      pill.textContent = now.toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' });
+
+      let matches = studentsList.filter(s => s.dob && s.dob.slice(5) === mmdd);
+      if (matches.length) {
+        heading.textContent = 'Happy Birthday, Sai Vikash Stars!';
+      } else {
+        heading.textContent = 'Upcoming Student Birthdays';
+        matches = studentsList.filter(s => s.dob).slice(0, 3);
+      }
+
+      grid.innerHTML = matches.map(s => `
+        <div class="bg-white rounded-2xl p-4 shadow-md border-2 border-amber-200 flex items-center gap-4">
+          <img src="${s.photo || mkAvatar(s.name, '0f3460')}" alt="${s.name}" class="w-16 h-16 rounded-2xl object-cover border-2 border-brand-gold shrink-0" />
+          <div>
+            <span class="text-[10px] font-extrabold uppercase bg-rose-100 text-rose-700 px-2 py-0.5 rounded-full">${s.section}</span>
+            <h3 class="font-black text-brand-blue text-base mt-0.5">${s.name}</h3>
+            <p class="text-xs text-slate-600">Wishing you a brilliant year filled with success &amp; joy!</p>
+          </div>
+        </div>`).join('');
+    }
+
+    function renderToppersOfTheWeek() {
+      const container = document.getElementById('toppers-container');
+      if (!container) return;
+      const streams = ['XI JEE', 'XI NEET', 'XII JEE', 'XII NEET'];
+      const medals = [
+        { label: '1st • GOLD', ring: 'border-amber-400', badge: 'bg-amber-400 text-slate-950' },
+        { label: '2nd • SILVER', ring: 'border-slate-300', badge: 'bg-slate-300 text-slate-900' },
+        { label: '3rd • BRONZE', ring: 'border-orange-400', badge: 'bg-orange-400 text-white' }
+      ];
+
+      container.innerHTML = streams.map(sec => {
+        const ranked = studentsList
+          .filter(s => s.section === sec && s.marks && s.marks.length)
+          .map(s => {
+            const latest = s.marks[s.marks.length - 1];
+            const total = (latest.s1 || 0) + (latest.s2 || 0) + (latest.s3 || 0);
+            const pct = latest.max > 0 ? Number(((total / latest.max) * 100).toFixed(1)) : 0;
+            return { ...s, latest, total, pct };
+          })
+          .sort((a, b) => b.pct - a.pct)
+          .slice(0, 3);
+
+        return `
+          <div class="bg-white rounded-3xl p-6 shadow-md border border-slate-200">
+            <div class="flex items-center justify-between mb-5 border-b pb-3">
+              <h2 class="text-xl font-black text-brand-blue"><i class="fa-solid fa-trophy text-brand-gold mr-2"></i>${sec} — Top 3 of the Week</h2>
+              <span class="text-xs font-bold text-slate-500">${ranked[0]?.latest?.testName || 'Latest Exam'}</span>
+            </div>
+            <div class="grid sm:grid-cols-3 gap-5">
+              ${ranked.length ? ranked.map((st, idx) => `
+                <div class="bg-slate-50 rounded-2xl p-5 border-2 ${medals[idx].ring} text-center flex flex-col items-center">
+                  <span class="text-[11px] font-black px-3 py-1 rounded-full ${medals[idx].badge} mb-3">${medals[idx].label}</span>
+                  <img src="${st.photo || mkAvatar(st.name, '0f3460')}" alt="${st.name}" class="w-24 h-24 rounded-full object-cover border-4 ${medals[idx].ring} shadow-md mb-3" />
+                  <h3 class="font-black text-brand-blue text-base">${st.name}</h3>
+                  <p class="text-[11px] font-bold text-slate-500">${st.roll} • ${st.latest.testName}</p>
+                  <div class="mt-3 bg-white px-4 py-1.5 rounded-xl border border-slate-200 text-sm font-black text-emerald-700">${st.total}/${st.latest.max} (${st.pct}%)</div>
+                </div>`).join('') : '<p class="text-xs text-slate-500 col-span-3">No exam marks uploaded for this section yet.</p>'}
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    /* ---------------------------------------------------------------------
+       4. GOOGLE GEMINI AI AUTOMATIC REPORT CARD & ACTION PLAN
+       --------------------------------------------------------------------- */
+    async function fetchWithBackoff(url, options, retries = 3, delay = 1000) {
+      for (let i = 0; i < retries; i++) {
+        try { const r = await fetch(url, options); if (r.ok) return r; } catch {}
+        if (i < retries - 1) await new Promise(r => setTimeout(r, delay * Math.pow(2, i)));
+      }
+      throw new Error('API Error');
+    }
+
+    window.runGeminiForStudent = async function(student, targetRole = 'parent', forceRegenerate = false) {
+      if (!student || !student.marks || !student.marks.length) return;
+      const loadEl = document.getElementById(`${targetRole}-ai-loading`);
+      const outEl = document.getElementById(`${targetRole}-ai-output`);
+      if (!loadEl || !outEl) return;
+
+      // Use cached AI report if already up-to-date and not forced
+      if (student.aiReport && !student.aiNeedsUpdate && !forceRegenerate) {
+        renderAiReportHTML(outEl, student.aiReport);
+        return;
+      }
+
+      loadEl.classList.remove('hidden');
+      outEl.innerHTML = '';
+
+      const apiKey = ""; // Provided automatically at runtime
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+      const prompt = `Analyze student ${student.name} (Roll: ${student.roll}, Section: ${student.section}) at Sai Vikash Sivasagar.
+Exam History: ${JSON.stringify(student.marks)}.
+Return a structured JSON Smart Report Card with: overallSummary, briefPerformanceReport, strengths (array), improvementAreas (array), fourWeekActionPlan (array of {week, focus, tasks}), and mentorRemarks.`;
+
+      const payload = {
+        contents: [{ parts: [{ text: prompt }] }],
+        generationConfig: {
+          responseMimeType: "application/json",
+          responseSchema: {
+            type: "OBJECT",
+            properties: {
+              overallSummary: { type: "STRING" },
+              briefPerformanceReport: { type: "STRING" },
+              strengths: { type: "ARRAY", items: { type: "STRING" } },
+              improvementAreas: { type: "ARRAY", items: { type: "STRING" } },
+              fourWeekActionPlan: {
+                type: "ARRAY",
+                items: { type: "OBJECT", properties: { week: { type: "STRING" }, focus: { type: "STRING" }, tasks: { type: "STRING" } } }
+              },
+              mentorRemarks: { type: "STRING" }
+            }
+          }
+        }
+      };
+
+      try {
+        const res = await fetchWithBackoff(apiUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+        const json = await res.json();
+        const data = JSON.parse(json?.candidates?.[0]?.content?.parts?.[0]?.text || '{}');
+        student.aiReport = data;
+        student.aiNeedsUpdate = false;
+        await saveStudentDoc(student);
+        renderAiReportHTML(outEl, data);
+      } catch (e) {
+        outEl.innerHTML = `<div class="p-3 bg-amber-50 border border-amber-200 rounded-xl text-xs text-amber-900">AI Report is temporarily unavailable. Click "Regenerate AI Report" to retry.</div>`;
+      } finally {
+        loadEl.classList.add('hidden');
+      }
+    };
+
+    function renderAiReportHTML(container, d) {
+      container.innerHTML = `
+        <div class="bg-white p-4 rounded-2xl border border-indigo-100">
+          <div class="font-black text-brand-blue text-xs uppercase mb-1">Executive Summary &amp; Brief Performance Report</div>
+          <p class="text-slate-700">${d.overallSummary || ''}</p>
+          <p class="text-slate-600 mt-1.5">${d.briefPerformanceReport || ''}</p>
+        </div>
+        <div class="grid md:grid-cols-2 gap-3">
+          <div class="bg-emerald-50 p-3.5 rounded-2xl border border-emerald-200">
+            <div class="font-black text-emerald-800 text-xs uppercase mb-1">Key Strengths</div>
+            <ul class="list-disc pl-4 space-y-1 text-slate-700">${(d.strengths || []).map(x => `<li>${x}</li>`).join('')}</ul>
+          </div>
+          <div class="bg-amber-50 p-3.5 rounded-2xl border border-amber-200">
+            <div class="font-black text-amber-900 text-xs uppercase mb-1">Priority Improvement Areas</div>
+            <ul class="list-disc pl-4 space-y-1 text-slate-700">${(d.improvementAreas || []).map(x => `<li>${x}</li>`).join('')}</ul>
+          </div>
+        </div>
+        <div class="bg-white p-4 rounded-2xl border border-indigo-100">
+          <div class="font-black text-indigo-800 text-xs uppercase mb-2">Personalized 4-Week Study Action Plan</div>
+          <div class="grid sm:grid-cols-2 gap-2.5">
+            ${(d.fourWeekActionPlan || []).map(w => `<div class="p-2.5 rounded-xl bg-slate-50 border"><div class="font-black text-brand-blue text-xs">${w.week}: ${w.focus}</div><p class="text-xs text-slate-600 mt-0.5">${w.tasks}</p></div>`).join('')}
+          </div>
+        </div>
+        <div class="bg-brand-blue text-white p-3.5 rounded-2xl text-xs"><strong class="text-brand-gold uppercase">Mentor Remarks: </strong>${d.mentorRemarks || ''}</div>`;
+    }
+
+    /* ---------------------------------------------------------------------
+       5. PORTALS: PARENT, TEACHER & STUDENT (STRICT AUTH)
+       --------------------------------------------------------------------- */
+    window.openPortalRole = (role) => { switchView('portals'); selectPortalRole(role); };
+    window.selectPortalRole = (role) => {
+      ['parent', 'teacher', 'student'].forEach(r => {
+        document.getElementById(`portal-panel-${r}`).classList.toggle('hidden', r !== role);
+        const tab = document.getElementById(`role-tab-${r}`);
+        tab.className = r === role ? 'py-3 rounded-xl font-extrabold text-xs sm:text-sm bg-brand-blue text-white shadow' : 'py-3 rounded-xl font-bold text-xs sm:text-sm bg-slate-100 text-slate-700';
+      });
+    };
+
+    // Parent Login (STRICT: Registered Phone Required)
+    window.handleParentLogin = (e) => {
+      e.preventDefault();
+      const phone = document.getElementById('parent-login-phone').value.trim();
+      const roll = document.getElementById('parent-login-roll').value.trim().toUpperCase();
+      const matches = studentsList.filter(s => s.mobile === phone);
+      if (!matches.length) {
+        return showToast('Phone number not registered in school records. Contact office: 6002148062', 'error');
+      }
+      const chosen = roll ? matches.find(s => s.roll.toUpperCase() === roll) : matches[0];
+      if (!chosen) return showToast('Roll No. does not match this registered phone number.', 'error');
+
+      activeParentStudent = chosen;
+      document.getElementById('parent-login-box').classList.add('hidden');
+      document.getElementById('parent-dashboard-box').classList.remove('hidden');
+      renderParentDashboard();
+      runGeminiForStudent(activeParentStudent, 'parent', false);
+    };
+
+    window.logoutParent = () => {
+      activeParentStudent = null;
+      document.getElementById('parent-dashboard-box').classList.add('hidden');
+      document.getElementById('parent-login-box').classList.remove('hidden');
+    };
+
+    window.switchParentSubTab = (tab, btn) => {
+      document.querySelectorAll('.p-sub-btn').forEach(b => b.className = 'p-sub-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-200 text-slate-700');
+      btn.className = 'p-sub-btn px-3.5 py-2 rounded-xl text-xs font-extrabold bg-brand-blue text-white';
+      document.getElementById('parent-sub-report').classList.toggle('hidden', tab !== 'report');
+      document.getElementById('parent-sub-fees').classList.toggle('hidden', tab !== 'fees');
+    };
+
+    function renderParentDashboard() {
+      const s = activeParentStudent; if (!s) return;
+      const photo = s.photo || mkAvatar(s.name, '0f3460');
+      document.getElementById('pd-avatar').src = photo;
+      document.getElementById('pd-rc-photo').src = photo;
+      document.getElementById('pd-name').textContent = s.name;
+      document.getElementById('pd-meta').textContent = `${s.roll} • ${s.section} • DOB: ${s.dob || 'N/A'} • Mobile: ${s.mobile}`;
+      document.getElementById('pd-rc-details').textContent = `Student: ${s.name} | Roll: ${s.roll} | Section: ${s.section} | DOB: ${s.dob || 'N/A'}`;
+
+      const marks = s.marks || [];
+      const labels = [], pcts = []; let sum1 = 0, sum2 = 0, sum3 = 0;
+      document.getElementById('pd-marks-tbody').innerHTML = marks.map(m => {
+        const tot = (m.s1 || 0) + (m.s2 || 0) + (m.s3 || 0);
+        const pct = m.max > 0 ? Number(((tot / m.max) * 100).toFixed(1)) : 0;
+        labels.push(m.testName); pcts.push(pct); sum1 += m.s1; sum2 += m.s2; sum3 += m.s3;
+        return `<tr><td class="py-2 px-3 font-bold text-brand-blue">${m.testName}</td><td class="py-2 px-3">${m.date}</td><td class="py-2 px-3">${m.s1}</td><td class="py-2 px-3">${m.s2}</td><td class="py-2 px-3">${m.s3}</td><td class="py-2 px-3 font-extrabold text-emerald-700">${tot}/${m.max} (${pct}%)</td><td class="py-2 px-3 font-black">#${m.rank}</td><td class="py-2 px-3">${m.remarks || '-'}</td></tr>`;
+      }).join('');
+
+      const lastPct = pcts.length ? pcts[pcts.length - 1] : 0;
+      document.getElementById('pd-grade-pill').textContent = `Latest: ${lastPct}% (${lastPct >= 90 ? 'A+' : lastPct >= 80 ? 'A' : 'B+'})`;
+
+      if (parentTrendChart) parentTrendChart.destroy();
+      parentTrendChart = new Chart(document.getElementById('parent-trend-chart'), {
+        type: 'line', data: { labels, datasets: [{ label: 'Score %', data: pcts, borderColor: '#1d4ed8', backgroundColor: 'rgba(29,78,216,0.12)', fill: true, tension: 0.3 }] },
+        options: { responsive: true, maintainAspectRatio: false, scales: { y: { min: 0, max: 100 } } }
+      });
+
+      const n = marks.length || 1;
+      if (parentSubjectChart) parentSubjectChart.destroy();
+      parentSubjectChart = new Chart(document.getElementById('parent-subject-chart'), {
+        type: 'bar', data: { labels: ['Subject 1', 'Subject 2', 'Subject 3'], datasets: [{ label: 'Average', data: [(sum1/n).toFixed(1), (sum2/n).toFixed(1), (sum3/n).toFixed(1)], backgroundColor: ['#0f3460', '#0f5c5c', '#f59e0b'], borderRadius: 8 }] },
+        options: { responsive: true, maintainAspectRatio: false }
+      });
+    }
+
+    window.printActiveReport = (elId) => {
+      document.querySelectorAll('.printable-active').forEach(el => el.classList.remove('printable-active'));
+      document.getElementById(elId)?.classList.add('printable-active');
+      window.print();
+    };
+
+    // Teacher Login & Dashboard
+    window.handleTeacherLogin = (e) => {
+      e.preventDefault();
+      const name = document.getElementById('teacher-login-name').value.trim().toLowerCase();
+      const phone = document.getElementById('teacher-login-phone').value.trim();
+      const found = teachersList.find(t => t.name.toLowerCase() === name && t.phone === phone);
+      if (!found) return showToast('Teacher Name & Phone not found in Editor-uploaded directory.', 'error');
+      activeTeacherUser = found;
+      document.getElementById('teacher-login-box').classList.add('hidden');
+      document.getElementById('teacher-dashboard-box').classList.remove('hidden');
+      renderTeacherDashboard();
+    };
+
+    window.logoutTeacher = () => { activeTeacherUser = null; document.getElementById('teacher-dashboard-box').classList.add('hidden'); document.getElementById('teacher-login-box').classList.remove('hidden'); };
+
+    function renderTeacherDashboard() {
+      if (!activeTeacherUser) return;
+      document.getElementById('td-header').textContent = `${activeTeacherUser.name} — ${activeTeacherUser.subject}`;
+      document.getElementById('td-meta').textContent = `Phone: ${activeTeacherUser.phone} • Assigned Section: ${activeTeacherUser.section}`;
+      document.getElementById('td-assignments-list').innerHTML = assignmentsList.map(a => `
+        <div class="p-3 rounded-xl bg-slate-50 border flex justify-between items-start gap-2 text-xs">
+          <div>
+            <span class="bg-blue-100 text-brand-blue font-extrabold px-2 py-0.5 rounded-full text-[10px]">${a.section} • ${a.subject}</span>
+            <div class="font-bold text-slate-800 mt-1">${a.title} (Due: ${a.dueDate})</div>
+            <p class="text-slate-600 mt-0.5">${a.desc}</p>
+          </div>
+          <button onclick="deleteAssignment('${a.id}')" class="text-brand-red font-bold"><i class="fa-solid fa-trash"></i></button>
+        </div>`).join('');
+      renderTeacherRoster();
+    }
+
+    window.renderTeacherRoster = () => {
+      const sec = document.getElementById('td-roster-filter').value;
+      const list = sec === 'ALL' ? studentsList : studentsList.filter(s => s.section === sec);
+      document.getElementById('td-roster-body').innerHTML = list.map(s => {
+        const last = s.marks?.[s.marks.length - 1];
+        const pct = last && last.max ? ((last.s1 + last.s2 + last.s3) / last.max * 100).toFixed(1) + '%' : 'N/A';
+        return `<div class="flex items-center justify-between p-2 rounded-lg bg-slate-50 border"><div><strong>${s.name}</strong> (${s.roll}) • ${s.section}</div><span class="font-extrabold text-emerald-700">${pct}</span></div>`;
+      }).join('');
+    };
+
+    window.handlePostAssignment = async (e) => {
+      e.preventDefault();
+      const item = {
+        id: 'a-' + Date.now(),
+        section: document.getElementById('asgn-section').value,
+        subject: document.getElementById('asgn-subject').value.trim(),
+        title: document.getElementById('asgn-title').value.trim(),
+        dueDate: document.getElementById('asgn-due').value,
+        desc: document.getElementById('asgn-desc').value.trim(),
+        teacherName: activeTeacherUser?.name || 'Faculty',
+        createdAt: Date.now()
+      };
+      assignmentsList.unshift(item);
+      if (db && currentUser) await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'assignments', item.id), item);
+      renderTeacherDashboard();
+      e.target.reset();
+      showToast('Assignment published to students!', 'success');
+    };
+
+    window.deleteAssignment = async (id) => {
+      assignmentsList = assignmentsList.filter(a => a.id !== id);
+      if (db && currentUser) try { await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'assignments', id)); } catch {}
+      renderTeacherDashboard();
+    };
+
+    // Student Login & Dashboard
+    window.handleStudentLogin = (e) => {
+      e.preventDefault();
+      const roll = document.getElementById('student-login-roll').value.trim().toUpperCase();
+      const phone = document.getElementById('student-login-phone').value.trim();
+      const found = studentsList.find(s => s.roll.toUpperCase() === roll && s.mobile === phone);
+      if (!found) return showToast('Invalid Roll No. or Registered Mobile Number.', 'error');
+      activeStudentUser = found;
+      document.getElementById('student-login-box').classList.add('hidden');
+      document.getElementById('student-dashboard-box').classList.remove('hidden');
+      renderStudentDashboard();
+      runGeminiForStudent(activeStudentUser, 'student', false);
+    };
+
+    window.logoutStudent = () => { activeStudentUser = null; document.getElementById('student-dashboard-box').classList.add('hidden'); document.getElementById('student-login-box').classList.remove('hidden'); };
+
+    window.switchStudentSubTab = (tab, btn) => {
+      document.querySelectorAll('.s-sub-btn').forEach(b => b.className = 's-sub-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-200 text-slate-700');
+      btn.className = 's-sub-btn px-3.5 py-2 rounded-xl text-xs font-extrabold bg-brand-blue text-white';
+      document.getElementById('student-sub-assignments').classList.toggle('hidden', tab !== 'assignments');
+      document.getElementById('student-sub-performance').classList.toggle('hidden', tab !== 'performance');
+    };
+
+    function renderStudentDashboard() {
+      const s = activeStudentUser; if (!s) return;
+      document.getElementById('sd-avatar').src = s.photo || mkAvatar(s.name, '0f3460');
+      document.getElementById('sd-name').textContent = s.name;
+      document.getElementById('sd-meta').textContent = `${s.roll} • ${s.section} • DOB: ${s.dob || 'N/A'}`;
+
+      const myAsgns = assignmentsList.filter(a => a.section === s.section);
+      const done = s.completedAssignments || [];
+      document.getElementById('sd-assignments-list').innerHTML = myAsgns.length ? myAsgns.map(a => {
+        const isDone = done.includes(a.id);
+        return `
+          <div class="p-4 rounded-2xl border ${isDone ? 'bg-emerald-50 border-emerald-300' : 'bg-slate-50 border-slate-200'} space-y-2 text-xs">
+            <div class="flex justify-between items-center">
+              <span class="font-extrabold text-brand-blue">${a.subject} • Due: ${a.dueDate}</span>
+              <label class="flex items-center gap-1.5 cursor-pointer font-bold text-emerald-700">
+                <input type="checkbox" ${isDone ? 'checked' : ''} onchange="toggleStudentAssignment('${a.id}')" class="accent-emerald-600" /> Done
+              </label>
+            </div>
+            <div class="font-black text-sm text-slate-800">${a.title}</div>
+            <p class="text-slate-600">${a.desc}</p>
+            <div class="text-[11px] text-slate-400">Posted by ${a.teacherName}</div>
+          </div>`;
+      }).join('') : '<p class="text-xs text-slate-500">No assignments posted for your section yet.</p>';
+
+      const marks = s.marks || [];
+      const labels = [], pcts = [];
+      document.getElementById('sd-marks-tbody').innerHTML = marks.map(m => {
+        const tot = (m.s1 || 0) + (m.s2 || 0) + (m.s3 || 0);
+        const pct = m.max ? Number(((tot / m.max) * 100).toFixed(1)) : 0;
+        labels.push(m.testName); pcts.push(pct);
+        return `<tr><td class="py-2 px-3 font-bold">${m.testName}</td><td class="py-2 px-3">${m.date}</td><td class="py-2 px-3 font-extrabold text-emerald-700">${tot}/${m.max} (${pct}%)</td><td class="py-2 px-3 font-black">#${m.rank}</td><td class="py-2 px-3">${m.remarks || '-'}</td></tr>`;
+      }).join('');
+
+      if (studentTrendChart) studentTrendChart.destroy();
+      studentTrendChart = new Chart(document.getElementById('student-trend-chart'), {
+        type: 'line', data: { labels, datasets: [{ label: 'My Score %', data: pcts, borderColor: '#0284c7', backgroundColor: 'rgba(2,132,199,0.12)', fill: true, tension: 0.3 }] },
+        options: { responsive: true, maintainAspectRatio: false, scales: { y: { min: 0, max: 100 } } }
+      });
+    }
+
+    window.toggleStudentAssignment = async (asgnId) => {
+      if (!activeStudentUser) return;
+      const set = new Set(activeStudentUser.completedAssignments || []);
+      if (set.has(asgnId)) set.delete(asgnId); else set.add(asgnId);
+      activeStudentUser.completedAssignments = Array.from(set);
+      await saveStudentDoc(activeStudentUser);
+      renderStudentDashboard();
+    };
+
+    /* ---------------------------------------------------------------------
+       6. EDITOR ERP HUB (STUDENTS, 8-SECTION MARKS, TEACHERS, MEDIA)
+       --------------------------------------------------------------------- */
+    window.openErpHub = (tab = 'students') => {
+      document.getElementById('erp-hub-modal').classList.remove('hidden');
+      renderErpPhotoSlots();
+      switchErpTab(tab);
+    };
+    window.closeErpHub = () => document.getElementById('erp-hub-modal').classList.add('hidden');
+
+    window.switchErpTab = (tab) => {
+      ['students', 'marks', 'teachers', 'media'].forEach(t => {
+        document.getElementById(`erp-panel-${t}`)?.classList.toggle('hidden', t !== tab);
+        const btn = document.getElementById(`erp-tab-${t}`);
+        if (btn) {
+          btn.className = t === tab
+            ? 'erp-tab-btn px-3.5 py-2 rounded-xl text-xs font-extrabold bg-brand-blue text-white'
+            : 'erp-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-200 text-slate-700';
+        }
+      });
+      if (tab === 'marks') populateMarksStudentDropdown();
+      if (tab === 'media') renderErpPhotoSlots();
+    };
+
+    function renderErpPhotoSlots() {
+      const grid = document.getElementById('erp-photo-slots-grid');
+      if (!grid) return;
+      grid.innerHTML = SITE_PHOTO_SLOTS.map(slot => `
+        <div class="bg-white p-3 rounded-xl border border-amber-200 flex flex-col justify-between gap-2">
+          <div class="font-extrabold text-brand-blue text-[11px] leading-snug">${slot.label}</div>
+          <div class="flex items-center gap-1.5">
+            <label class="flex-1 text-center cursor-pointer bg-brand-blue hover:bg-blue-900 text-white font-bold py-1.5 px-2 rounded-lg text-[10px]">
+              <i class="fa-solid fa-upload mr-1"></i>Upload
+              <input type="file" accept="image/*" onchange="handleSlotQuickUpload(event, '${slot.id}')" class="hidden" />
+            </label>
+            <button type="button" onclick="openFaceAdjuster('${slot.id}', '${slot.label.replace(/'/g, '')}')" class="flex-1 bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold py-1.5 px-2 rounded-lg text-[10px]">
+              <i class="fa-solid fa-crop-simple mr-1"></i>Adjust Box
+            </button>
+          </div>
+        </div>`).join('');
+    }
+
+    window.handleSlotQuickUpload = async (e, key) => {
+      const f = e.target.files[0];
+      if (!f) return;
+      const url = await compressImageFile(f, 850, 0.82);
+      await saveAsset(key, url);
+      e.target.value = '';
+      showToast('Photo uploaded! Opening Box Adjuster...', 'success');
+      const slot = SITE_PHOTO_SLOTS.find(s => s.id === key);
+      openFaceAdjuster(key, slot ? slot.label : key);
+    };
+
+    function renderErpStudentsTable() {
+      const tb = document.getElementById('erp-students-tbody'); if (!tb) return;
+      tb.innerHTML = studentsList.map(s => `
+        <tr>
+          <td class="p-2"><img src="${s.photo || mkAvatar(s.name, '0f3460')}" class="w-8 h-8 rounded-lg object-cover" /></td>
+          <td class="p-2"><strong>${s.roll}</strong><br/><span class="text-slate-600">${s.name}</span></td>
+          <td class="p-2 font-bold">${s.section}</td>
+          <td class="p-2">${s.mobile}</td>
+          <td class="p-2">${s.dob || '-'}</td>
+          <td class="p-2 text-right"><button onclick="deleteStudent('${s.roll}')" class="text-brand-red font-bold"><i class="fa-solid fa-trash"></i></button></td>
+        </tr>`).join('');
+    }
+
+    window.handleSaveStudent = async (e) => {
+      e.preventDefault();
+      const roll = document.getElementById('sm-roll').value.trim().toUpperCase();
+      const existing = studentsList.find(s => s.roll === roll);
+      const photoFile = document.getElementById('sm-photo').files[0];
+      const photoUrl = photoFile ? await compressImageFile(photoFile, 320, 0.78) : (existing?.photo || mkAvatar(document.getElementById('sm-name').value.trim(), '0f3460'));
+      const stu = {
+        roll,
+        name: document.getElementById('sm-name').value.trim(),
+        section: document.getElementById('sm-section').value,
+        mobile: document.getElementById('sm-mobile').value.trim(),
+        dob: document.getElementById('sm-dob').value,
+        photo: photoUrl,
+        marks: existing?.marks || [],
+        aiReport: existing?.aiReport || null,
+        aiNeedsUpdate: existing?.aiNeedsUpdate ?? true,
+        completedAssignments: existing?.completedAssignments || []
+      };
+      await saveStudentDoc(stu);
+      e.target.reset();
+      showToast(`Student ${stu.name} (${stu.section}) saved live!`, 'success');
+    };
+
+    window.deleteStudent = async (roll) => {
+      studentsList = studentsList.filter(s => s.roll !== roll);
+      if (db && currentUser) try { await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'students', roll)); } catch {}
+      renderAllDynamicViews();
+    };
+
+    window.downloadStudentsTemplate = () => {
+      downloadCSV('SaiVikash_Students_Template.csv', 'RollNo,StudentName,Section,ParentMobile,DOB\nSV-XIJEE-04,Ritu Raj,XI JEE,9864012345,2010-05-10');
+    };
+
+    window.handleBulkStudentsCSV = (e) => {
+      const f = e.target.files[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = async (ev) => {
+        const lines = ev.target.result.split(/\r?\n/).filter(Boolean);
+        let c = 0;
+        for (let i = 1; i < lines.length; i++) {
+          const [roll, name, section, mobile, dob] = lines[i].split(',').map(x => x.trim());
+          if (!roll || !name) continue;
+          const ex = studentsList.find(s => s.roll === roll.toUpperCase());
+          await saveStudentDoc({ roll: roll.toUpperCase(), name, section: section || 'XI JEE', mobile: mobile || '', dob: dob || '', photo: ex?.photo || mkAvatar(name, '0f3460'), marks: ex?.marks || [], aiReport: ex?.aiReport || null, aiNeedsUpdate: true, completedAssignments: ex?.completedAssignments || [] });
+          c++;
+        }
+        e.target.value = ''; showToast(`Imported ${c} student(s) live!`, 'success');
+      };
+      r.readAsText(f);
+    };
+
+    // 8-Section Marks Uploader
+    window.populateMarksStudentDropdown = () => {
+      const sec = document.getElementById('marks-section-select')?.value;
+      const sel = document.getElementById('wm-student-select'); if (!sel) return;
+      const list = studentsList.filter(s => s.section === sec);
+      sel.innerHTML = list.length ? list.map(s => `<option value="${s.roll}">${s.roll} — ${s.name}</option>`).join('') : '<option value="">No students in this section</option>';
+    };
+
+    window.downloadSectionMarksTemplate = () => {
+      const sec = document.getElementById('marks-section-select').value;
+      const sampleRoll = studentsList.find(s => s.section === sec)?.roll || 'SV-ROLL-01';
+      downloadCSV(`SaiVikash_${sec.replace(/\s+/g, '_')}_Marks.csv`, `RollNo,TestName,Date,Sub1,Sub2,Sub3,MaxMarks,Rank,Remarks\n${sampleRoll},Week 3 Test,2027-01-05,85,82,88,300,1,Great progress`);
+    };
+
+    window.handleSectionMarksCSV = (e) => {
+      const f = e.target.files[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = async (ev) => {
+        const lines = ev.target.result.split(/\r?\n/).filter(Boolean);
+        let c = 0;
+        for (let i = 1; i < lines.length; i++) {
+          const [roll, testName, date, s1, s2, s3, max, rank, remarks] = lines[i].split(',').map(x => x.trim());
+          const stu = studentsList.find(s => s.roll.toUpperCase() === (roll || '').toUpperCase());
+          if (!stu) continue;
+          stu.marks = [...(stu.marks || []), { testName, date, s1: Number(s1)||0, s2: Number(s2)||0, s3: Number(s3)||0, max: Number(max)||300, rank: Number(rank)||0, remarks: remarks || '' }];
+          stu.aiNeedsUpdate = true; // Auto-triggers Gemini AI on next view
+          await saveStudentDoc(stu);
+          c++;
+        }
+        e.target.value = ''; showToast(`Published ${c} marksheet record(s)! Topper of the Week & AI flags updated.`, 'success');
+      };
+      r.readAsText(f);
+    };
+
+    window.handleManualMarkEntry = async (e) => {
+      e.preventDefault();
+      const roll = document.getElementById('wm-student-select').value;
+      const stu = studentsList.find(s => s.roll === roll);
+      if (!stu) return showToast('Select a valid student.', 'error');
+      stu.marks = [...(stu.marks || []), {
+        testName: document.getElementById('wm-test').value.trim(),
+        date: document.getElementById('wm-date').value,
+        s1: Number(document.getElementById('wm-s1').value),
+        s2: Number(document.getElementById('wm-s2').value),
+        s3: Number(document.getElementById('wm-s3').value),
+        max: Number(document.getElementById('wm-max').value),
+        rank: Number(document.getElementById('wm-rank').value),
+        remarks: document.getElementById('wm-remarks').value.trim()
+      }];
+      stu.aiNeedsUpdate = true;
+      await saveStudentDoc(stu);
+      e.target.reset();
+      showToast(`Marks published for ${stu.name}! Topper of the Week & AI Report updated.`, 'success');
+    };
+
+    // Teacher Directory
+    function renderErpTeachersTable() {
+      const tb = document.getElementById('erp-teachers-tbody'); if (!tb) return;
+      tb.innerHTML = teachersList.map(t => `
+        <tr><td class="p-2.5 font-bold">${t.name}</td><td class="p-2.5">${t.phone}</td><td class="p-2.5">${t.subject}</td><td class="p-2.5">${t.section}</td>
+        <td class="p-2.5 text-right"><button onclick="deleteTeacher('${t.id}')" class="text-brand-red font-bold"><i class="fa-solid fa-trash"></i></button></td></tr>`).join('');
+    }
+
+    window.handleSaveTeacher = async (e) => {
+      e.preventDefault();
+      const t = { id: 't-' + Date.now(), name: document.getElementById('tm-name').value.trim(), phone: document.getElementById('tm-phone').value.trim(), subject: document.getElementById('tm-subject').value.trim(), section: document.getElementById('tm-section').value };
+      teachersList.push(t);
+      if (db && currentUser) await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'teachers', t.id), t);
+      renderErpTeachersTable(); e.target.reset(); showToast('Teacher added to directory!', 'success');
+    };
+
+    window.deleteTeacher = async (id) => {
+      teachersList = teachersList.filter(t => t.id !== id);
+      if (db && currentUser) try { await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'teachers', id)); } catch {}
+      renderErpTeachersTable();
+    };
+
+    /* ---------------------------------------------------------------------
+       7. GALLERY, FACE ADJUSTER, LOGO, DISCLOSURES & HELPERS
+       --------------------------------------------------------------------- */
+    function compressImageFile(file, maxWidth = 800, quality = 0.78) {
+      return new Promise((resolve, reject) => {
+        const r = new FileReader();
+        r.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            const c = document.createElement('canvas');
+            let w = img.width, h = img.height;
+            if (w > maxWidth) { h = Math.round((h * maxWidth) / w); w = maxWidth; }
+            c.width = w; c.height = h; c.getContext('2d').drawImage(img, 0, 0, w, h);
+            resolve(c.toDataURL(file.type === 'image/png' ? 'image/png' : 'image/jpeg', quality));
+          };
+          img.onerror = reject; img.src = e.target.result;
+        };
+        r.onerror = reject; r.readAsDataURL(file);
+      });
+    }
+
+    function applySiteStateToDOM() {
+      document.querySelectorAll('[data-edit-key]').forEach(el => {
+        const k = el.getAttribute('data-edit-key');
+        if (siteState.texts[k] !== undefined && document.activeElement !== el) el.textContent = siteState.texts[k];
+      });
+      const h = siteState.logoHeight || 52;
+      document.getElementById('header-logo-img').style.height = h + 'px';
+      document.getElementById('footer-logo-img').style.height = Math.max(36, h - 4) + 'px';
+      document.getElementById('logo-size-slider').value = h;
+      document.getElementById('logo-size-val').textContent = h + 'px';
+      applyAssetsToDOM();
+      document.querySelectorAll('.cms-photo').forEach(img => applyFraming(img, siteState.photoFraming[img.id]));
+    }
+
+    function applyAssetsToDOM() {
+      const logo = siteAssets['site-logo'];
+      ['header', 'footer'].forEach(p => {
+        const img = document.getElementById(`${p}-logo-img`), txt = document.getElementById(`${p}-logo-text`);
+        if (logo) { img.src = logo; img.classList.remove('hidden'); txt.classList.add('hidden'); }
+        else { img.classList.add('hidden'); txt.classList.remove('hidden'); }
+      });
+      Object.keys(siteAssets).forEach(k => { if (k !== 'site-logo' && siteAssets[k]) { const el = document.getElementById(k); if (el) el.src = siteAssets[k]; } });
+    }
+
+    function applyFraming(el, f) {
+      if (!el) return;
+      const cfg = f || { x: 50, y: 20, zoom: 100, fit: 'cover' };
+      el.style.objectFit = cfg.fit === 'contain' ? 'contain' : 'cover';
+      el.style.objectPosition = `${cfg.x}% ${cfg.y}%`;
+      el.style.transformOrigin = 'center center';
+      el.style.transform = `scale(${(cfg.zoom || 100) / 100})`;
+    }
+
+    window.setGalleryTypeFilter = (t, btn) => {
+      galleryTypeFilter = t;
+      document.querySelectorAll('.gal-type-btn').forEach(b => b.className = 'gal-type-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700');
+      btn.className = 'gal-type-btn px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-brand-blue text-white';
+      renderGalleryGrid();
+    };
+
+    window.renderGalleryGrid = () => {
+      const grid = document.getElementById('gallery-grid'); if (!grid) return;
+      const cat = document.getElementById('gallery-cat-select').value;
+      const items = galleryItems.filter(i => (galleryTypeFilter === 'all' || i.type === galleryTypeFilter) && (cat === 'all' || i.category === cat));
+      document.getElementById('gallery-count-badge').textContent = `${items.length} Items`;
+      grid.innerHTML = items.map(i => {
+        const isV = i.type === 'video';
+        const ytM = i.url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+        const thumb = isV ? (ytM ? `https://img.youtube.com/vi/${ytM[1]}/hqdefault.jpg` : 'https://placehold.co/600x450/0f3460/f59e0b?text=VIDEO') : i.url;
+        const tSafe = (i.title || 'Event').replace(/'/g, '');
+        return `
+          <div class="bg-white rounded-2xl overflow-hidden shadow-md border flex flex-col">
+            <div class="relative aspect-[4/3] bg-slate-900 overflow-hidden">
+              <img id="gal-img-${i.id}" src="${thumb}" alt="${tSafe}" onclick="${isV ? `openVideoModal('${i.url}','${tSafe}')` : `openLightbox('gal-img-${i.id}','${tSafe}')`}" class="cms-photo w-full h-full cursor-pointer" />
+              ${isV ? `<div onclick="openVideoModal('${i.url}','${tSafe}')" class="absolute inset-0 bg-black/35 flex items-center justify-center cursor-pointer"><div class="w-11 h-11 rounded-full bg-brand-red text-white flex items-center justify-center"><i class="fa-solid fa-play"></i></div></div>` : ''}
+              <span class="absolute top-2 left-2 bg-black/70 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">${i.category}</span>
+              <div class="editor-only absolute bottom-2 right-2 gap-1">
+                ${!isV ? `<button onclick="openFaceAdjuster('gal-img-${i.id}','${tSafe}')" class="bg-amber-500 text-slate-950 text-[10px] font-extrabold px-2 py-1 rounded-lg">Fix Face</button>` : ''}
+                <button onclick="deleteGalleryItem('${i.id}')" class="bg-red-600 text-white text-[10px] px-2 py-1 rounded-lg"><i class="fa-solid fa-trash"></i></button>
+              </div>
+            </div>
+            <div class="p-3"><h4 class="font-extrabold text-brand-blue text-xs truncate">${i.title}</h4></div>
+          </div>`;
+      }).join('');
+    };
+
+    window.handleBulkGalleryPhotos = async (e) => {
+      const files = Array.from(e.target.files || []); if (!files.length) return;
+      const title = document.getElementById('gal-bulk-title').value.trim() || 'Campus Event';
+      const category = document.getElementById('gal-bulk-cat').value;
+      showToast(`Uploading ${files.length} photo(s)...`, 'info');
+      for (let i = 0; i < files.length; i++) {
+        const id = 'gal-' + Date.now() + '-' + i;
+        const item = { id, type: 'photo', title: files.length > 1 ? `${title} (${i + 1})` : title, category, url: await compressImageFile(files[i], 750, 0.75), createdAt: Date.now() + i };
+        galleryItems.unshift(item);
+        if (db && currentUser) await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'galleryItems', id), item);
+      }
+      renderGalleryGrid(); e.target.value = ''; showToast(`Uploaded ${files.length} photo(s)!`, 'success');
+    };
+
+    window.handleAddGalleryVideo = async (e) => {
+      e.preventDefault();
+      const id = 'vid-' + Date.now();
+      const item = { id, type: 'video', title: document.getElementById('gal-vid-title').value.trim(), url: document.getElementById('gal-vid-url').value.trim(), category: document.getElementById('gal-vid-cat').value, createdAt: Date.now() };
+      galleryItems.unshift(item);
+      if (db && currentUser) await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'galleryItems', id), item);
+      renderGalleryGrid(); e.target.reset(); showToast('Video added!', 'success');
+    };
+
+    window.deleteGalleryItem = async (id) => {
+      galleryItems = galleryItems.filter(g => g.id !== id);
+      if (db && currentUser) try { await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'galleryItems', id)); } catch {}
+      renderGalleryGrid();
+    };
+
+    function renderDisclosureTable() {
+      const tb = document.getElementById('disclosure-table-body'); if (!tb) return;
+      tb.innerHTML = (siteState.docs || DEFAULT_DOCS).map((d, i) => `
+        <tr><td class="py-3 px-4 font-bold text-slate-500">${i + 1}</td><td class="py-3 px-4 font-bold text-brand-blue">${d.title}</td>
+        <td class="py-3 px-4"><span class="bg-blue-50 text-brand-royalblue text-xs font-bold px-2.5 py-1 rounded-full">${d.category}</span></td>
+        <td class="py-3 px-4 text-right"><a href="${d.url}" target="_blank" rel="noopener" class="bg-brand-royalblue text-white text-xs font-bold px-3 py-1.5 rounded-lg">Open</a></td></tr>`).join('');
+    }
+
+    window.addDisclosureDocument = async (e) => {
+      e.preventDefault();
+      siteState.docs.push({ id: 'doc-' + Date.now(), title: document.getElementById('new-doc-title').value.trim(), category: document.getElementById('new-doc-cat').value.trim(), url: document.getElementById('new-doc-url').value.trim() });
+      renderDisclosureTable(); await publishToLiveCloud(); e.target.reset();
+    };
+
+    // Face Adjuster & Editor Mode
+    window.openFaceAdjuster = (key, title) => {
+      activeAdjusterKey = key; const img = document.getElementById(key); if (!img) return;
+      document.getElementById('fa-slot-title').textContent = title;
+      document.getElementById('fa-preview-img').src = img.src;
+      const previewBox = document.getElementById('fa-preview-box');
+      const slot = SITE_PHOTO_SLOTS.find(s => s.id === key);
+      const boxAspect = slot ? slot.aspect : 'aspect-[4/3]';
+      previewBox.className = `relative w-full max-w-sm mx-auto ${boxAspect} rounded-2xl overflow-hidden bg-slate-900 border-4 border-brand-gold cursor-move select-none touch-none`;
+      activeFraming = { ...(siteState.photoFraming[key] || { x: 50, y: 20, zoom: 100, fit: 'cover' }) };
+      syncAdjusterUI(); document.getElementById('face-adjuster-modal').classList.remove('hidden');
+    };
+    window.closeFaceAdjuster = () => document.getElementById('face-adjuster-modal').classList.add('hidden');
+    function syncAdjusterUI() {
+      ['x', 'y', 'z'].forEach(k => { const val = k === 'z' ? activeFraming.zoom : activeFraming[k]; document.getElementById(`fa-${k}-slider`).value = val; document.getElementById(`fa-${k}-val`).textContent = Math.round(val) + '%'; });
+      applyFraming(document.getElementById('fa-preview-img'), activeFraming);
+    }
+    window.updateAdjusterFromSliders = () => { activeFraming.x = +document.getElementById('fa-x-slider').value; activeFraming.y = +document.getElementById('fa-y-slider').value; activeFraming.zoom = +document.getElementById('fa-z-slider').value; syncAdjusterUI(); };
+    window.applyFramingPreset = (p) => {
+      if (p === 'face') activeFraming = { x: 50, y: 15, zoom: 105, fit: 'cover' };
+      else if (p === 'center') activeFraming = { x: 50, y: 50, zoom: 100, fit: 'cover' };
+      else if (p === 'full') activeFraming = { x: 50, y: 50, zoom: 100, fit: 'contain' };
+      else activeFraming = { x: 50, y: 20, zoom: 100, fit: 'cover' };
+      syncAdjusterUI();
+    };
+    window.handleAdjusterPhotoReplace = async (e) => { const f = e.target.files[0]; if (!f || !activeAdjusterKey) return; const u = await compressImageFile(f, 800, 0.8); document.getElementById('fa-preview-img').src = u; await saveAsset(activeAdjusterKey, u); };
+    window.saveFaceAdjuster = async () => { siteState.photoFraming[activeAdjusterKey] = { ...activeFraming }; applySiteStateToDOM(); await publishToLiveCloud(); closeFaceAdjuster(); };
+
+    // Drag on Face Adjuster
+    (() => {
+      const box = document.getElementById('fa-preview-box');
+      if (!box) return;
+      let d = false, sx = 0, sy = 0, ox = 50, oy = 20;
+      const st = (x, y) => { d = true; sx = x; sy = y; ox = activeFraming.x; oy = activeFraming.y; };
+      const mv = (x, y) => { if (!d) return; const r = box.getBoundingClientRect(); activeFraming.x = Math.max(0, Math.min(100, ox - ((x - sx) / r.width) * 100)); activeFraming.y = Math.max(0, Math.min(100, oy - ((y - sy) / r.height) * 100)); syncAdjusterUI(); };
+      box.addEventListener('mousedown', e => st(e.clientX, e.clientY)); window.addEventListener('mousemove', e => mv(e.clientX, e.clientY)); window.addEventListener('mouseup', () => d = false);
+      box.addEventListener('touchstart', e => e.touches[0] && st(e.touches[0].clientX, e.touches[0].clientY), { passive: true }); window.addEventListener('touchmove', e => d && e.touches[0] && mv(e.touches[0].clientX, e.touches[0].clientY), { passive: true }); window.addEventListener('touchend', () => d = false);
+    })();
+
+    window.handleLogoUpload = async (e) => { const f = e.target.files[0]; if (!f) return; await saveAsset('site-logo', await compressImageFile(f, 500, 0.9)); showToast('Logo installed!', 'success'); };
+    window.removeInstalledLogo = async () => { await saveAsset('site-logo', ''); showToast('Logo removed.', 'info'); };
+    window.handleLogoSizeChange = (v) => { siteState.logoHeight = +v; applySiteStateToDOM(); };
+
+    window.exportBackupHTML = () => {
+      const clone = document.documentElement.cloneNode(true);
+      clone.querySelector('body').classList.remove('editor-active');
+      clone.querySelectorAll('[contenteditable]').forEach(el => el.removeAttribute('contenteditable'));
+      ['#editor-toolbar', '#editor-floating-bar', '#erp-hub-modal'].forEach(s => clone.querySelector(s)?.classList.add('hidden'));
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['<!DOCTYPE html>\n' + clone.outerHTML], { type: 'text/html' })); a.download = 'index.html'; a.click();
+    };
+
+    // Navigation & UI Utilities
+    window.switchView = (view) => {
+      document.querySelectorAll('.page-view').forEach(v => v.classList.add('hidden'));
+      document.getElementById(`view-${view}`)?.classList.remove('hidden');
+      document.querySelectorAll('.nav-btn').forEach(b => {
+        const active = b.dataset.nav === view;
+        b.className = active ? 'nav-btn btn-3d px-3 py-2 rounded-xl text-xs font-extrabold bg-brand-blue text-white border-b-4 border-slate-900' : 'nav-btn btn-3d px-3 py-2 rounded-xl text-xs font-bold text-slate-700 bg-slate-100 hover:bg-brand-blue hover:text-white border-b-4 border-slate-300';
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+    window.toggleMobileDrawer = () => document.getElementById('mobile-drawer').classList.toggle('hidden');
+    window.submitWhatsAppEnquiry = (e) => { e.preventDefault(); window.open(`https://wa.me/916002148062?text=${encodeURIComponent(`Hello Sai Vikash Sivasagar! Enquiry from ${document.getElementById('enq-name').value} (${document.getElementById('enq-phone').value}) for ${document.getElementById('enq-course').value}`)}`, '_blank'); };
+    window.filterHallOfFame = (cat, btn) => {
+      document.querySelectorAll('.hof-tab').forEach(b => b.className = 'hof-tab btn-3d px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 border-b-4 border-slate-300');
+      btn.className = 'hof-tab btn-3d px-4 py-2 rounded-xl text-xs font-extrabold bg-brand-blue text-white border-b-4 border-slate-900';
+      document.querySelectorAll('.hof-card').forEach(c => c.classList.toggle('hidden', !(cat === 'all' || (c.dataset.categories || '').split(' ').includes(cat))));
+    };
+    window.selectValueLeaf = (n) => { const d = VALUE_TREE_DATA[n]; if (!d) return; document.getElementById('value-detail-title').textContent = n; document.getElementById('value-detail-desc').textContent = d.desc; document.getElementById('value-detail-icon').className = `fa-solid ${d.icon} text-2xl text-brand-gold`; document.querySelectorAll('.leaf-node').forEach(x => x.classList.toggle('active-leaf', x.dataset.value === n)); };
+    window.openLightbox = (id, cap) => { const el = document.getElementById(id); if (!el) return; document.getElementById('lightbox-img').src = el.src; document.getElementById('lightbox-caption').textContent = cap; document.getElementById('lightbox-modal').classList.remove('hidden'); };
+    window.closeLightbox = () => document.getElementById('lightbox-modal').classList.add('hidden');
+    window.openVideoModal = (url, title) => {
+      document.getElementById('video-modal-title').textContent = title;
+      const m = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+      document.getElementById('video-player-container').innerHTML = m ? `<iframe src="https://www.youtube.com/embed/${m[1]}?autoplay=1" class="w-full h-full" frameborder="0" allowfullscreen></iframe>` : `<video src="${url}" controls autoplay class="w-full h-full"></video>`;
+      document.getElementById('video-modal').classList.remove('hidden');
+    };
+    window.closeVideoModal = () => { document.getElementById('video-player-container').innerHTML = ''; document.getElementById('video-modal').classList.add('hidden'); };
+
+    function downloadCSV(filename, content) {
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([content], { type: 'text/csv;charset=utf-8' })); a.download = filename; a.click();
+    }
+    function showToast(msg, type = 'info') {
+      const c = document.getElementById('toast-container');
+      const cls = { success: 'bg-emerald-600 border-emerald-800', error: 'bg-brand-red border-red-900', info: 'bg-brand-blue border-slate-900' };
+      const t = document.createElement('div');
+      t.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg border-b-4 text-xs font-bold text-white flex items-center justify-between gap-3 ${cls[type] || cls.info}`;
+      t.innerHTML = `<span>${msg}</span><button onclick="this.parentElement.remove()"><i class="fa-solid fa-xmark"></i></button>`;
+      c.appendChild(t); setTimeout(() => t.parentElement && t.remove(), 4500);
+    }
+
+    window.addEventListener('DOMContentLoaded', initFirebase);
+  </script>
+</body>
+</html>
